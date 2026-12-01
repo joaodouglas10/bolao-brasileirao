@@ -44,7 +44,8 @@ nav a[aria-current="page"]{background:var(--sun);color:var(--sun-ink);font-weigh
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}
 .head h1{font-size:38px;line-height:1}
 .head p{margin:4px 0 0;color:var(--ink2)}
-.reg .regdoc{display:flex;gap:14px;align-items:center;margin-bottom:14px}.reg .regdoc svg{color:var(--ok);flex:none}.reg .regdoc b{display:block;overflow-wrap:anywhere}.reg .regdoc small{color:var(--ink2)}.regpdf{width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:10px;margin-top:16px;background:#fff}.btn.dis{opacity:.6;pointer-events:none}label.btn{display:inline-flex;align-items:center;justify-content:center}
+.reg .regdoc{display:flex;gap:14px;align-items:center;margin-bottom:14px}.reg .regdoc svg{color:var(--ok);flex:none}.reg .regdoc b{display:block;overflow-wrap:anywhere}.reg .regdoc small{color:var(--ink2)}.regpages{display:flex;flex-direction:column;gap:12px;margin-top:16px}.regpages img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}
+.regpdf{width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:10px;margin-top:16px;background:#fff}.btn.dis{opacity:.6;pointer-events:none}label.btn{display:inline-flex;align-items:center;justify-content:center}
 .anoex{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}.anoex b{padding:4px 12px;border-radius:999px;background:#E8EEF9;color:#1B3A7A;font-size:15px}.anoex .dd{min-width:96px}
 .enc{border:2px solid #E0A458!important;background:#FFF7E8!important;margin-bottom:18px}.enc h3{margin:0 0 6px}.enc .muted{color:var(--ink2);font-size:14px}
 .pitchline{height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--brand) 0 28px,var(--s4) 28px 56px);opacity:.9;margin-bottom:18px}
@@ -837,6 +838,23 @@ async function salvarArquivo(nome,blob){
   try{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
   catch(e){toast('Não foi possível salvar o arquivo.');return false}
 }
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function pdfLib(){
+  if(!window.pdfjsLib)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return pdfjsLib;
+}
+async function pdfParaImgs(blob){
+  const lib=await pdfLib(),doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise,out=[];
+  const larg=Math.min(1100,Math.max(700,(window.innerWidth||800)*Math.min(2,window.devicePixelRatio||1)));
+  for(let i=1;i<=doc.numPages;i++){
+    const pg=await doc.getPage(i),sc=larg/pg.getViewport({scale:1}).width,vp=pg.getViewport({scale:sc}),cv=document.createElement('canvas');
+    cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    out.push(await new Promise(r=>cv.toBlob(b=>r(URL.createObjectURL(b)),'image/jpeg',.9)));cv.width=0;
+  }
+  return out;
+}
+function limpaReg(){(ui.regImgs||[]).forEach(u=>URL.revokeObjectURL(u));ui.regImgs=null;ui.regBlob=null;ui.regUrl=null;ui.regVer=false}
 function lerBase64(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(file)})}
 function b64Blob(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'application/pdf'})}
 async function carregaRegulamento(){
@@ -856,12 +874,12 @@ async function enviarRegulamento(file){
     for(let i=0;i<n;i++)await db.doc('regulamento/p'+i).set({i,d:b64.slice(i*REG_CHUNK,(i+1)*REG_CHUNK)});
     for(let i=n;i<antigas;i++)await db.doc('regulamento/p'+i).delete();
     await db.doc('config/regulamento').set({nome:file.name,tam:file.size,partes:n,em:Date.now()});
-    ui.regBlob=null;ui.regVer=false;toast('Regulamento publicado.');
+    limpaReg();toast('Regulamento publicado.');
   }catch(e){falha(e)}
   ui.regBusy=false;render(true);
 }
 async function removerRegulamento(){
-  try{const n=cfgR&&cfgR.partes||0;for(let i=0;i<n;i++)await db.doc('regulamento/p'+i).delete();await db.doc('config/regulamento').delete();ui.regBlob=null;ui.regVer=false;toast('Regulamento removido.')}
+  try{const n=cfgR&&cfgR.partes||0;for(let i=0;i<n;i++)await db.doc('regulamento/p'+i).delete();await db.doc('config/regulamento').delete();limpaReg();toast('Regulamento removido.')}
   catch(e){falha(e)}
   render(true);
 }
@@ -873,7 +891,7 @@ function vRegulamento(){
   if(tem){
     h+='<div class="regdoc"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC.regulamento+'</svg><div><b>'+esc(cfgR.nome||'regulamento.pdf')+'</b><small>PDF · '+kb(cfgR.tam||0)+' · atualizado em '+fmtData(new Date(cfgR.em).toISOString().slice(0,10))+'</small></div></div>';
     h+='<div class="bar"><button class="btn" data-act="reg-ver">'+(ui.regVer?'Ocultar regulamento':'Ler regulamento')+'</button><button class="btn ghost" data-act="reg-baixar">Baixar PDF</button></div>';
-    if(ui.regVer)h+=ui.regUrl?'<iframe class="regpdf" title="Regulamento do bolão" src="'+ui.regUrl+'"></iframe>':'<p class="muted">Carregando regulamento…</p>';
+    if(ui.regVer)h+=ui.regImgs?'<div class="regpages">'+ui.regImgs.map((u,i)=>'<img src="'+u+'" alt="Regulamento, página '+(i+1)+' de '+ui.regImgs.length+'" loading="lazy">').join('')+'</div>':ui.regUrl?'<iframe class="regpdf" title="Regulamento do bolão" src="'+ui.regUrl+'"></iframe>':'<p class="muted">Carregando regulamento…</p>';
   }else h+=vazio('Regulamento ainda não publicado',efetivoAdmin()?'Anexe o PDF abaixo para os participantes lerem.':'O administrador ainda não anexou o PDF.');
   h+='</div>';
   if(efetivoAdmin()){
@@ -910,7 +928,7 @@ document.addEventListener('click',async ev=>{
   if(el.dataset.confirm==='1'&&!el.dataset.armed){el.dataset.armed='1';const t=el.textContent;el.textContent='Confirmar?';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent=t}},3200);return}
   if(act==='serie'){ui[el.dataset.key]=el.dataset.v;ui.pend=null;if(el.dataset.key==='serie')ui.rod='T';render(true)}
   else if(act==='rod-nav'){const op=['T'].concat(rodadas(ui.serie));if(S.jogos.some(j=>j.serie===ui.serie&&j.rod==null))op.push('S');let i=op.indexOf(ui.rod);if(i<0)i=0;i=Math.max(0,Math.min(op.length-1,i+Number(el.dataset.d)));ui.rod=op[i];render(true)}
-  else if(act==='reg-ver'){ui.regVer=!ui.regVer;ui.regUrl=null;render(true);if(ui.regVer){try{const b=await carregaRegulamento();if(!b)return;ui.regUrl=URL.createObjectURL(b);render(true)}catch(e){ui.regVer=false;toast('Não consegui abrir o regulamento.');render(true)}}return}
+  else if(act==='reg-ver'){ui.regVer=!ui.regVer;render(true);if(ui.regVer&&!ui.regImgs&&!ui.regUrl){try{const bl=await carregaRegulamento();if(!bl){ui.regVer=false;render(true);return}try{ui.regImgs=await pdfParaImgs(bl)}catch(e){console.error('pdfjs',e);ui.regUrl=URL.createObjectURL(bl)}render(true)}catch(e){ui.regVer=false;toast('Não consegui abrir o regulamento.');render(true)}}return}
   else if(act==='reg-baixar'){try{const b=await carregaRegulamento();if(b)await salvarArquivo((cfgR.nome||'regulamento.pdf'),b)}catch(e){toast('Não consegui baixar o regulamento.')}return}
   else if(act==='reg-del'){await removerRegulamento();return}
   else if(act==='ano-pick'){if(await gravar('config','temporada',{ano:+el.dataset.v}))toast('Ano em exercício: '+el.dataset.v+'.');return}
@@ -1076,7 +1094,7 @@ document.addEventListener('submit',async ev=>{
   ready=true;clearTimeout(slow);
   let adm=false;try{adm=sessionStorage.getItem('bolao_adm')==='1'}catch(e){}
   modo=adm?'admin':(lsGet('bolao_modo')==='part'?'part':null);
-  db.doc('config/regulamento').onSnapshot(sn=>{cfgR=sn.exists?sn.data():null;if(ui.regKey!==(cfgR&&cfgR.em)){ui.regBlob=null;ui.regUrl=null;ui.regVer=false}render()},e=>console.error('regulamento',e));
+  db.doc('config/regulamento').onSnapshot(sn=>{cfgR=sn.exists?sn.data():null;if(ui.regKey!==(cfgR&&cfgR.em)){limpaReg();ui.regKey=null}render()},e=>console.error('regulamento',e));
   db.doc('config/temporada').onSnapshot(sn=>{cfgT=sn.exists?sn.data():null;aplicaAno();render()},e=>console.error('temporada',e));
   db.doc('config/admin').onSnapshot(sn=>{{const d=sn.exists?sn.data():null;cfg=d&&d.salt&&d.hash&&d.email?d:null}if(modo==='admin'&&!cfg){modo=null}render()},e=>console.error('config',e));
   db.doc('premios/atual').onSnapshot(sn=>{S.premios=sn.exists?sn.data():{};render()},e=>console.error('premios',e));
