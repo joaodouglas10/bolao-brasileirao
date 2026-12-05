@@ -367,6 +367,11 @@ nav a[aria-current="page"]{box-shadow:0 1px 2px rgba(58,43,0,.18)}
 /* esqueci a senha */
 .btn.ghost[data-act="reset-acesso"],.btn.ghost[data-act="reset-acesso"]:hover{background:#C9262A;border-color:#C9262A;color:#fff}
 .btn.ghost[data-act="reset-acesso"]:hover{background:#A91E22;border-color:#A91E22}
+/* excluir vermelho */
+.btn.danger{background:#C9262A;border-color:#C9262A;color:#fff}
+.btn.danger:hover{background:#A91E22;border-color:#A91E22}
+.btn.danger[data-armed],.btn.danger[data-armed]:hover{background:#7F1215;border-color:#7F1215}
+.gatehead h1{font-size:clamp(26px,5.2vw,38px);line-height:1.05}
 </style>
 </head>
 <body>
@@ -832,7 +837,7 @@ async function hashSenha(senha,saltHex,it){
 const formAcesso=(botao)=>'<form class="f colform" data-form="acesso"><div class="fld"><label for="a-email">E-mail do administrador</label><input type="text" id="a-email" inputmode="email" autocomplete="username" required value="'+esc(cfg?cfg.email:'')+'"></div><div class="fld"><label for="a-s1">Nova senha (mínimo 6 caracteres)</label><input type="password" id="a-s1" autocomplete="new-password" minlength="6" required></div><div class="fld"><label for="a-s2">Repita a senha</label><input type="password" id="a-s2" autocomplete="new-password" minlength="6" required></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">'+botao+'</button>'+(ui.reset?'<button class="btn ghost" type="button" data-act="cancela-reset">Cancelar</button>':'')+'</div></form>';
 function vGate(){
   const logo=($('.brand svg')||{outerHTML:''}).outerHTML;
-  let h='<div class="gatewrap"><div class="gatehead">'+logo.replace('width="46" height="46"','width="84" height="84"').replace(/id="(b[cbsh])"/g,'id="$1g"').replace(/url\(#(b[cbsh])\)/g,'url(#$1g)')+'<div><h1>Bolão Brasileirão</h1><p>Douglas e Natan</p></div></div><div class="grid g2">';
+  let h='<div class="gatewrap"><div class="gatehead">'+logo.replace('width="46" height="46"','width="84" height="84"').replace(/id="(b[cbsh])"/g,'id="$1g"').replace(/url\(#(b[cbsh])\)/g,'url(#$1g)')+'<div><h1>Bolão Brasileirão Séries A e B + Libertadores</h1><p>Douglas e Natan</p></div></div><div class="grid g2">';
   h+='<div class="card"><h2>Participante</h2><p class="note" style="margin:0 0 14px;font-size:15px">Entre sem senha para ver o painel, fazer seus palpites, ver a lista de palpites, ver os acertos e acompanhar o ranking.</p><button class="btn" data-act="entrar-part">Entrar como participante</button></div>';
   h+='<div class="card"><h2>Administrador</h2>';
   if(!cfg){
