@@ -357,6 +357,16 @@ nav a[aria-current="page"]{box-shadow:0 1px 2px rgba(58,43,0,.18)}
 @media (max-width:600px){.tabrow{flex-wrap:wrap}.tabrow .rodsel{flex:1 1 100%}.tabs{max-width:100%}.tabs button{padding:8px 11px;font-size:14px}}
 /* fases */
 .rodin select{width:auto;min-width:72px;max-width:170px}
+/* botoes azul escuro */
+:root{--btn:#2D8CE8;--btn-h:#1F78D0}
+.btn,.btn.ghost,.btn.sun,.btn.danger,.side .btn.ghost,.confirm .btn,.confirm .btn.ghost{background:var(--btn);color:#fff;border:1.5px solid var(--btn);box-shadow:none}
+.btn:hover,.btn.ghost:hover,.btn.sun:hover,.btn.danger:hover,.side .btn.ghost:hover{background:var(--btn-h);border-color:var(--btn-h);filter:none}
+.btn.danger[data-armed],.btn.danger[data-armed]:hover{background:var(--bad);border-color:var(--bad);color:#fff}
+.tabs button[aria-pressed="true"]{background:var(--btn);color:#fff}
+.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+/* esqueci a senha */
+.btn.ghost[data-act="reset-acesso"],.btn.ghost[data-act="reset-acesso"]:hover{background:#C9262A;border-color:#C9262A;color:#fff}
+.btn.ghost[data-act="reset-acesso"]:hover{background:#A91E22;border-color:#A91E22}
 </style>
 </head>
 <body>
