@@ -353,6 +353,10 @@ nav a[aria-current="page"]{box-shadow:0 1px 2px rgba(58,43,0,.18)}
 .podlist .plpts{color:var(--ink2);white-space:nowrap}
 .podlist .plval{text-align:right;font-weight:700;white-space:nowrap}
 @media (max-width:560px){.podlist .pl{grid-template-columns:54px minmax(0,1fr) auto;padding:9px 10px}.podlist .plval{grid-column:2/4;text-align:left;font-size:13px;margin-top:-4px}}
+/* tabs 3 */
+@media (max-width:600px){.tabrow{flex-wrap:wrap}.tabrow .rodsel{flex:1 1 100%}.tabs{max-width:100%}.tabs button{padding:8px 11px;font-size:14px}}
+/* fases */
+.rodin select{width:auto;min-width:72px;max-width:170px}
 </style>
 </head>
 <body>
@@ -516,7 +520,11 @@ function renderNav(){
   $('#who').innerHTML='<span>Entrou como <b>'+(modo==='admin'?'Administrador':'Participante')+'</b></span><button class="btn ghost sm" data-act="sair">Sair do app</button>';
 }
 const head=(t,sub)=>'<div class="head"><div><h1>'+t+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(ready?anoHTML():'')+'</div><div class="pitchline"></div>';
-const serieTabs=(key,val,withG)=>'<div class="tabs" role="group" aria-label="Escolher série">'+(withG?'<button data-act="serie" data-key="'+key+'" data-v="G" aria-pressed="'+(val==='G')+'">Geral</button>':'')+'<button data-act="serie" data-key="'+key+'" data-v="A" aria-pressed="'+(val==='A')+'">Série A</button><button data-act="serie" data-key="'+key+'" data-v="B" aria-pressed="'+(val==='B')+'">Série B</button></div>';
+const FASES=['Primeira Fase','Segunda Fase','Terceira Fase','Fase de Grupos','Oitavas de Final','Quartas de Final','Semi Final','Final'];
+const rodTxt=(sr,r)=>r==null?'Sem rodada':(sr==='L'?(FASES[r-1]||'Fase '+r):'Rodada '+r);
+const rodMax=sr=>sr==='L'?FASES.length:38,rodLab=sr=>sr==='L'?'Fase':'Rodada',rodOpt=(sr,n)=>sr==='L'?FASES[n-1]:n;
+const SERIES=['A','B','L'],serieNome=x=>x==='L'?'Libertadores':'Série '+x,serieCurta=x=>x==='L'?'Lib':x;
+const serieTabs=(key,val,withG)=>'<div class="tabs" role="group" aria-label="Escolher série">'+(withG?'<button data-act="serie" data-key="'+key+'" data-v="G" aria-pressed="'+(val==='G')+'">Geral</button>':'')+SERIES.map(x=>'<button data-act="serie" data-key="'+key+'" data-v="'+x+'" aria-pressed="'+(val===x)+'">'+serieNome(x)+'</button>').join('')+'</div>';
 const vazio=(t,d)=>'<div class="empty"><b>'+t+'</b>'+d+'</div>';
 
 /* ---------- telas ---------- */
@@ -540,7 +548,7 @@ function vPainel(){
   h+='</div>';
   h+='<div class="card" style="margin-top:16px"><h2>Premiação</h2><div class="grid g4">'+['🥇 1º colocado','🥈 2º colocado','🥉 3º colocado'].map((t,i)=>'<div class="tile t'+(i+1)+'"><small>'+t+'</small><strong>'+(pv[i]?brl(pv[i]):'—')+'</strong></div>').join('')+'<div class="tile t4"><small>Total em prêmios</small><strong>'+(pt?brl(pt):'—')+'</strong></div></div></div>';
   h+='<div class="card" style="margin-top:16px"><h2>Próximos jogos <span class="pill">'+prox.length+' restante'+(prox.length===1?'':'s')+'</span></h2>';
-  if(prox.length)h+=prox.map(j=>'<div class="prow"><span class="pill">'+fmtCurto(j.data)+'</span><span class="pill">'+j.serie+(j.rod?' · R'+j.rod:'')+'</span><span class="pmatch">'+clubeTag(j.mand,22)+'<b>x</b>'+clubeTag(j.vis,22)+'</span></div>').join('');
+  if(prox.length)h+=prox.map(j=>'<div class="prow"><span class="pill">'+fmtCurto(j.data)+'</span><span class="pill">'+serieCurta(j.serie)+(j.rod?' · '+(j.serie==='L'?rodTxt('L',j.rod):'R'+j.rod):'')+'</span><span class="pmatch">'+clubeTag(j.mand,22)+'<b>x</b>'+clubeTag(j.vis,22)+'</span></div>').join('');
   else h+=vazio('Nenhum jogo marcado','Cadastre confrontos para ver os próximos aqui.');
   h+='</div>';
   return h;
@@ -563,7 +571,7 @@ function vClubes(){
   h+='<div class="card"><h2>'+(ed?'Editar clube':'Novo clube')+'</h2><form class="f" data-form="clube">'+
    '<div class="fld" style="flex-basis:220px"><label for="c-nome">Nome do clube</label><input type="text" id="c-nome" required maxlength="40" value="'+esc(ed?ed.nome:'')+'"></div>'+
    '<div class="fld" style="flex:0 1 90px"><label for="c-sigla">Sigla</label><input type="text" id="c-sigla" maxlength="3" value="'+esc(ed?ed.sigla||'':'')+'" placeholder="3 letras"></div>'+
-   '<div class="fld" style="flex:0 1 130px"><label for="c-serie">Série</label><select id="c-serie"><option value="A"'+((ed&&ed.serie==='B')?'':' selected')+'>Série A</option><option value="B"'+((ed&&ed.serie==='B')?' selected':'')+'>Série B</option></select></div>'+
+   '<div class="fld" style="flex:0 1 130px"><label for="c-serie">Série</label><select id="c-serie"><option value="A"'+((ed&&(ed.serie==='B'||ed.serie==='L'))?'':' selected')+'>Série A</option><option value="B"'+((ed&&ed.serie==='B')?' selected':'')+'>Série B</option><option value="L"'+((ed&&ed.serie==='L')?' selected':'')+'>Libertadores</option></select></div>'+
    '<div class="fld" style="flex:0 0 auto"><label for="c-cor1">Cor 1</label><input type="color" id="c-cor1" value="'+prev.cor1+'"></div>'+
    '<div class="fld" style="flex:0 0 auto"><label for="c-cor2">Cor 2</label><input type="color" id="c-cor2" value="'+prev.cor2+'"></div>'+
    '<div class="fld" style="flex-basis:220px"><label for="c-img">Escudo (imagem, opcional)</label><input type="file" id="c-img" accept="image/*"></div>'+
@@ -571,10 +579,10 @@ function vClubes(){
    '<div style="display:flex;gap:8px"><button class="btn" type="submit">'+(ed?'Salvar':'Cadastrar')+'</button>'+(ed?'<button type="button" class="btn ghost" data-act="cancela-clube">Cancelar</button>':'')+'</div></form>'+
    '<p class="note">Sem imagem, o sistema desenha um escudo com a sigla e as duas cores escolhidas.</p></div>';
   h+='<div class="card"><h2>Escudos em lote</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><label class="btn" for="c-lote" role="button" tabindex="0" id="c-lote-btn">Escolher imagens dos escudos</label><input type="file" id="c-lote" accept="image/*" multiple hidden><div class="drop" id="drop">ou arraste as imagens para cá</div></div><p class="note">Se o botão não abrir a seleção de arquivos no seu aparelho, use <b>Colar escudo</b> no clube (copie a imagem e cole com Ctrl+V) ou arraste a imagem sobre o clube. Para vários de uma vez, selecione as imagens. Cada arquivo deve ter o nome do clube, por exemplo <b>Fortaleza.png</b> ou <b>CEA.png</b>. O sistema liga cada imagem ao clube de mesmo nome (ou sigla) e troca o escudo desenhado.</p></div>';
-  ['A','B'].forEach(s=>{
+  SERIES.forEach(s=>{
     const l=S.clubes.filter(c=>c.serie===s).sort(sortNome);
-    h+='<div class="card"><h2>Série '+s+' ('+l.length+')</h2>';
-    if(!l.length)h+=vazio('Nenhum clube na Série '+s,'Cadastre os clubes no formulário acima.');
+    h+='<div class="card"><h2>'+serieNome(s)+' ('+l.length+')</h2>';
+    if(!l.length)h+=vazio('Nenhum clube na '+serieNome(s).replace('Libertadores','Libertadores'),s==='L'?'Cadastre aqui os clubes estrangeiros. Os clubes das séries A e B já aparecem nos confrontos da Libertadores.':'Cadastre os clubes no formulário acima.');
     else h+='<div class="clubgrid">'+l.map(c=>'<div class="clubcard'+(ui.alvo===c.id?' alvo':'')+'" data-clube="'+c.id+'">'+escudo(c,40)+'<b class="cnome" title="'+esc(c.nome)+'">'+esc(c.nome)+'</b><div class="acts"><button class="btn ghost xs" data-act="alvo-escudo" data-id="'+c.id+'">'+(ui.alvo===c.id?'Cole agora (Ctrl+V)':'Colar escudo')+'</button><button class="btn ghost xs" data-act="edit-clube" data-id="'+c.id+'">Editar</button><button class="btn danger xs" data-act="del-clube" data-id="'+c.id+'" data-confirm="1">Excluir</button></div></div>').join('')+'</div>';
     h+='</div>';
   });
@@ -587,33 +595,33 @@ const filtraRod=jg=>jg.filter(j=>ui.rod==='T'||(ui.rod==='S'?j.rod==null:Number(
 function rodSelHTML(jg){
   const rods=rodadas(ui.serie),semRod=jg.some(j=>j.rod==null);
   if(ui.rod!=='T'&&!(ui.rod==='S'&&semRod)&&!rods.includes(ui.rod))ui.rod='T';
-  const opts=[{v:'T',t:'Todas',sel:ui.rod==='T'}].concat(rods.map(r=>({v:r,t:'Rodada '+r+' ('+jg.filter(j=>j.rod!=null&&Number(j.rod)===r).length+')',sel:ui.rod===r})));
+  const opts=[{v:'T',t:'Todas',sel:ui.rod==='T'}].concat(rods.map(r=>({v:r,t:rodTxt(ui.serie,r)+' ('+jg.filter(j=>j.rod!=null&&Number(j.rod)===r).length+')',sel:ui.rod===r})));
   if(semRod)opts.push({v:'S',t:'Sem rodada',sel:ui.rod==='S'});
   const rotuloRod=(opts.find(o=>o.sel)||opts[0]).t;
-  return '<div class="rodsel"><button class="btn ghost sm" data-act="rod-nav" data-d="-1" aria-label="Rodada anterior">‹</button><div class="fld"><label id="lbl-rod">Rodada</label><div class="dd" id="dd-rod"><button type="button" class="ddbtn" data-act="dd-toggle" aria-haspopup="listbox"><span>'+rotuloRod+'</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddlist" role="listbox" hidden>'+opts.map(o=>'<button type="button" role="option" class="ddopt'+(o.sel?' sel':'')+'" data-act="rod-pick" data-v="'+o.v+'">'+o.t+'</button>').join('')+'</div></div></div><button class="btn ghost sm" data-act="rod-nav" data-d="1" aria-label="Próxima rodada">›</button></div>';
+  return '<div class="rodsel"><button class="btn ghost sm" data-act="rod-nav" data-d="-1" aria-label="Rodada anterior">‹</button><div class="fld"><label id="lbl-rod">'+rodLab(ui.serie)+'</label><div class="dd" id="dd-rod"><button type="button" class="ddbtn" data-act="dd-toggle" aria-haspopup="listbox"><span>'+rotuloRod+'</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddlist" role="listbox" hidden>'+opts.map(o=>'<button type="button" role="option" class="ddopt'+(o.sel?' sel':'')+'" data-act="rod-pick" data-v="'+o.v+'">'+o.t+'</button>').join('')+'</div></div></div><button class="btn ghost sm" data-act="rod-nav" data-d="1" aria-label="Próxima rodada">›</button></div>';
 }
 function vConfrontos(){
-  const cl=S.clubes.filter(c=>c.serie===ui.serie).sort(sortNome);
+  const cl=S.clubes.filter(c=>ui.serie==='L'||c.serie===ui.serie).sort(sortNome);
   const jg=S.jogos.filter(j=>j.serie===ui.serie).sort((a,b)=>((a.rod==null?999:a.rod)-(b.rod==null?999:b.rod))||cmpJogo(a,b));
   const rods=rodadas(ui.serie),semRod=jg.some(j=>j.rod==null);
   if(ui.rod!=='T'&&!(ui.rod==='S'&&semRod)&&!rods.includes(ui.rod))ui.rod='T';
   const jgf=jg.filter(j=>ui.rod==='T'||(ui.rod==='S'?j.rod==null:Number(j.rod)===ui.rod));
-  const rotulo=ui.rod==='T'?'':ui.rod==='S'?'Sem rodada':'Rodada '+ui.rod;
+  const rotulo=ui.rod==='T'?'':ui.rod==='S'?'Sem rodada':rodTxt(ui.serie,ui.rod);
   const defRod=typeof ui.rod==='number'?ui.rod:(rods.length?rods[rods.length-1]:1);
   let h=head('Confrontos','Monte os jogos e lance os placares');
   h+='<div class="bar"><div class="tabrow">'+serieTabs('serie',ui.serie)+rodSelHTML(jg)+'</div></div>';
-  h+='<div class="card"><h2>Novo confronto da Série '+ui.serie+'</h2>';
-  if(cl.length<2)h+=vazio('Faltam clubes','Cadastre pelo menos 2 clubes da Série '+ui.serie+' em Clubes.');
+  h+='<div class="card"><h2>Novo confronto da '+serieNome(ui.serie)+'</h2>';
+  if(cl.length<2)h+=vazio('Faltam clubes','Cadastre pelo menos 2 clubes da '+serieNome(ui.serie)+' em Clubes.');
   else{const opt=cl.map(c=>'<option value="'+c.id+'">'+esc(c.nome)+'</option>').join('');
-   h+='<form class="jogoform" data-form="jogo"><div class="fld"><label for="j-data">Data do jogo</label><input type="date" id="j-data" required value="'+hoje()+'"></div><div class="fld"><label for="j-hora">Hora</label><input type="time" id="j-hora"></div><div class="fld"><label for="j-rod">Rodada</label><select id="j-rod" required>'+Array.from({length:38},(_,i)=>'<option value="'+(i+1)+'"'+(Number(defRod)===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div><div class="fld full"><label for="j-m">Mandante</label><select id="j-m">'+opt+'</select></div><div class="fld full"><label for="j-v">Visitante</label><select id="j-v">'+cl.map((c,i)=>'<option value="'+c.id+'"'+(i===1?' selected':'')+'>'+esc(c.nome)+'</option>').join('')+'</select></div><button class="btn" type="submit" style="justify-self:start">Adicionar jogo</button></form>'}
-  h+='</div><div class="card"><h2>Jogos da Série '+ui.serie+(rotulo?' · '+rotulo:'')+' ('+jgf.length+')</h2>';
+   h+='<form class="jogoform" data-form="jogo"><div class="fld"><label for="j-data">Data do jogo</label><input type="date" id="j-data" required value="'+hoje()+'"></div><div class="fld"><label for="j-hora">Hora</label><input type="time" id="j-hora"></div><div class="fld"><label for="j-rod">'+rodLab(ui.serie)+'</label><select id="j-rod" required>'+Array.from({length:rodMax(ui.serie)},(_,i)=>'<option value="'+(i+1)+'"'+(Number(defRod)===i+1?' selected':'')+'>'+rodOpt(ui.serie,i+1)+'</option>').join('')+'</select></div><div class="fld full"><label for="j-m">Mandante</label><select id="j-m">'+opt+'</select></div><div class="fld full"><label for="j-v">Visitante</label><select id="j-v">'+cl.map((c,i)=>'<option value="'+c.id+'"'+(i===1?' selected':'')+'>'+esc(c.nome)+'</option>').join('')+'</select></div><button class="btn" type="submit" style="justify-self:start">Adicionar jogo</button></form>'}
+  h+='</div><div class="card"><h2>Jogos da '+serieNome(ui.serie)+(rotulo?' · '+rotulo:'')+' ('+jgf.length+')</h2>';
   if(!jgf.length)h+=vazio(jg.length?'Nenhum jogo nesta rodada':'Nenhum jogo ainda',jg.length?'Escolha outra rodada acima.':'Adicione o primeiro confronto acima.');
   else{let d='',lr='#';jgf.forEach(j=>{
-    if(ui.rod==='T'&&j.rod!==lr){lr=j.rod;d='';h+='<div class="rodhd">'+(j.rod==null?'Sem rodada':'Rodada '+j.rod)+'</div>'}
+    if(ui.rod==='T'&&j.rod!==lr){lr=j.rod;d='';h+='<div class="rodhd">'+rodTxt(j.serie,j.rod)+'</div>'}
     if(j.data!==d){d=j.data;h+='<div class="dayhd">'+fmtData(d)+' · '+esc(dow(d))+'</div>'}
     const gm=j.gm==null?'':j.gm,gv=j.gv==null?'':j.gv;
     h+='<form class="match placar" data-form="res" data-id="'+j.id+'"><div class="side-pick'+(j.res==='M'?' win':'')+'" style="cursor:default">'+clubeTag(j.mand,30)+'</div><div class="score"><input type="number" min="0" max="99" inputmode="numeric" id="gm-'+j.id+'" value="'+gm+'" aria-label="Gols do mandante" placeholder="–"><span class="x">x</span><input type="number" min="0" max="99" inputmode="numeric" id="gv-'+j.id+'" value="'+gv+'" aria-label="Gols do visitante" placeholder="–"></div><div class="side-pick right'+(j.res==='V'?' win':'')+'" style="cursor:default">'+clubeTag(j.vis,30)+'</div><button class="btn danger sm" type="button" data-act="del-jogo" data-id="'+j.id+'" data-confirm="1">Excluir</button>'+
-      '<div class="meta">'+(j.hora?'<span>'+esc(j.hora)+'</span>':'')+'<label class="rodin">Rodada <select data-rod="'+j.id+'" aria-label="Rodada do jogo">'+(j.rod==null?'<option value="" selected>–</option>':'')+Array.from({length:38},(_,i)=>'<option value="'+(i+1)+'"'+(j.rod===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label><button class="btn sm" type="submit">Salvar resultado</button>'+(j.res?'<button class="btn ghost sm" type="button" data-act="limpa-res" data-id="'+j.id+'">Limpar</button><span class="pill ok">'+(j.res==='E'?'Empate':'Vitória: '+esc(nomeClube(j.res==='M'?j.mand:j.vis)))+'</span>':'<span class="pill">Aguardando resultado</span>')+'</div></form>';
+      '<div class="meta">'+(j.hora?'<span>'+esc(j.hora)+'</span>':'')+'<label class="rodin">'+rodLab(j.serie)+' <select data-rod="'+j.id+'" aria-label="Rodada do jogo">'+(j.rod==null?'<option value="" selected>–</option>':'')+Array.from({length:rodMax(j.serie)},(_,i)=>'<option value="'+(i+1)+'"'+(j.rod===i+1?' selected':'')+'>'+rodOpt(j.serie,i+1)+'</option>').join('')+'</select></label><button class="btn sm" type="submit">Salvar resultado</button>'+(j.res?'<button class="btn ghost sm" type="button" data-act="limpa-res" data-id="'+j.id+'">Limpar</button><span class="pill ok">'+(j.res==='E'?'Empate':'Vitória: '+esc(nomeClube(j.res==='M'?j.mand:j.vis)))+'</span>':'<span class="pill">Aguardando resultado</span>')+'</div></form>';
   })}
   return h+'<p class="note">Digite os gols dos dois times e clique em Salvar resultado. O sistema define sozinho vencedor ou empate. Cada acerto vale 1 ponto, inclusive palpite de empate.</p></div>';
 }
@@ -643,7 +651,7 @@ function listaPalpites(jgf,ps,pid){
   let h='<div class="card"><h2>Palpites realizados</h2><p class="note" style="margin:0 0 10px">'+(efetivoAdmin()?'Como administrador, você vê todos os palpites.':'Os palpites dos outros participantes aparecem quando o jogo começa ou é apurado. Antes disso, só mostra quem já palpitou (✔).')+'</p><div class="leg"><span class="pk m">Mandante vence</span><span class="pk e">Empate</span><span class="pk v">Visitante vence</span><span style="color:var(--muted)">✓ acertou · ✗ errou (jogos apurados)</span></div>';
   grupos.forEach(g=>{
     const tot=g.l.length*ps.length,fe=g.l.reduce((t,j)=>t+ps.filter(p=>P.has(p.id+'__'+j.id)).length,0);
-    h+='<div class="rodhd">'+(g.k==='S'?'Sem rodada':'Rodada '+g.k)+' <span class="pill" style="font-weight:600">'+fe+' de '+tot+' palpites</span></div><div class="tablewrap"><table class="plist"><thead><tr><th class="sticky1">Participante</th>'+g.l.map(j=>'<th class="n pj"><div>'+esc(sg(j.mand))+'</div><div class="x">x</div><div>'+esc(sg(j.vis))+'</div></th>').join('')+'<th class="n" style="white-space:normal;min-width:70px">Quantidade de jogos</th></tr></thead><tbody>'+ps.map(p=>{
+    h+='<div class="rodhd">'+rodTxt(ui.serie,g.k==='S'?null:g.k)+' <span class="pill" style="font-weight:600">'+fe+' de '+tot+' palpites</span></div><div class="tablewrap"><table class="plist"><thead><tr><th class="sticky1">Participante</th>'+g.l.map(j=>'<th class="n pj"><div>'+esc(sg(j.mand))+'</div><div class="x">x</div><div>'+esc(sg(j.vis))+'</div></th>').join('')+'<th class="n" style="white-space:normal;min-width:70px">Quantidade de jogos</th></tr></thead><tbody>'+ps.map(p=>{
       let n=0;
       const cells=g.l.map(j=>{const pk=P.get(p.id+'__'+j.id);if(pk)n++;
         if(!pk)return '<td class="n"><span class="pk no">—</span></td>';
@@ -662,7 +670,7 @@ function vLista(){
   let h=head('Lista de palpites','Palpites realizados por rodada e participante');
   h+='<div class="bar"><div class="tabrow">'+serieTabs('serie',ui.serie)+rodSelHTML(jg)+'</div></div>';
   if(!ps.length)return h+vazio('Nenhum participante cadastrado','Os palpites aparecem aqui depois que houver participantes.');
-  if(!jg.length)return h+vazio('Sem jogos na Série '+ui.serie,'Os confrontos aparecem aqui quando o administrador cadastrar.');
+  if(!jg.length)return h+vazio('Sem jogos na '+serieNome(ui.serie),'Os confrontos aparecem aqui quando o administrador cadastrar.');
   const jgf=filtraRod(jg);
   if(!jgf.length)return h+vazio('Nenhum jogo nesta rodada','Escolha outra rodada acima.');
   return h+listaPalpites(jgf,ps,ui.pid);
@@ -680,12 +688,12 @@ function vPalpites(){
   const pontos=ap.reduce((s,j)=>s+pointOf(j,P.get(pid+'__'+j.id)),0);
   const feitos=jg.filter(j=>P.has(pid+'__'+j.id)).length;
   const resumo=sr=>{const l=S.jogos.filter(j=>j.serie===sr),a=l.filter(j=>j.res);return{p:a.reduce((t,j)=>t+pointOf(j,P.get(pid+'__'+j.id)),0),n:a.length,f:l.filter(j=>P.has(pid+'__'+j.id)).length}};
-  const rA=resumo('A'),rB=resumo('B');
-  const linha=(sr,r)=>'<div class="tline"><strong>'+r.p+'</strong><div><div class="tlab">Seus pontos da Série '+sr+'</div><small>'+r.n+' jogo'+(r.n===1?'':'s')+' apurado'+(r.n===1?'':'s')+' · '+r.f+' palpite'+(r.f===1?'':'s')+'</small></div></div>';
-  h+='<div class="total"><div class="tcol">'+linha('A',rA)+linha('B',rB)+'</div><div class="tsum"><div class="tlab">Total A + B</div><strong>'+(rA.p+rB.p)+'</strong></div></div>';
-  if(!jg.length)return h+vazio('Sem jogos na Série '+ui.serie,'Os confrontos aparecem aqui quando o administrador cadastrar.');
+  const rA=resumo('A'),rB=resumo('B'),rL=resumo('L');
+  const linha=(sr,r)=>'<div class="tline"><strong>'+r.p+'</strong><div><div class="tlab">Seus pontos da '+(sr==='L'?'Libertadores':'Série '+sr)+'</div><small>'+r.n+' jogo'+(r.n===1?'':'s')+' apurado'+(r.n===1?'':'s')+' · '+r.f+' palpite'+(r.f===1?'':'s')+'</small></div></div>';
+  h+='<div class="total"><div class="tcol">'+linha('A',rA)+linha('B',rB)+linha('L',rL)+'</div><div class="tsum"><div class="tlab">Total geral</div><strong>'+(rA.p+rB.p+rL.p)+'</strong></div></div>';
+  if(!jg.length)return h+vazio('Sem jogos na '+serieNome(ui.serie),'Os confrontos aparecem aqui quando o administrador cadastrar.');
   const jgf=filtraRod(jg),abertos=jgf.filter(j=>!j.res),fechados=jgf.filter(j=>j.res);
-  const bloco=(arr,t)=>{if(!arr.length)return'';let s='<div class="card"><h2>'+t+'</h2>',d='',lr='#';arr.forEach(j=>{if(ui.rod==='T'&&j.rod!==lr){lr=j.rod;d='';s+='<div class="rodhd">'+(j.rod==null?'Sem rodada':'Rodada '+j.rod)+'</div>'}if(j.data!==d){d=j.data;s+='<div class="dayhd">'+fmtData(d)+' · '+esc(dow(d))+(j.hora?' · '+esc(j.hora):'')+'</div>'}s+=linhaPalpite(j,pid)});return s+'</div>'};
+  const bloco=(arr,t)=>{if(!arr.length)return'';let s='<div class="card"><h2>'+t+'</h2>',d='',lr='#';arr.forEach(j=>{if(ui.rod==='T'&&j.rod!==lr){lr=j.rod;d='';s+='<div class="rodhd">'+rodTxt(j.serie,j.rod)+'</div>'}if(j.data!==d){d=j.data;s+='<div class="dayhd">'+fmtData(d)+' · '+esc(dow(d))+(j.hora?' · '+esc(j.hora):'')+'</div>'}s+=linhaPalpite(j,pid)});return s+'</div>'};
   if(!jgf.length)return h+vazio('Nenhum jogo nesta rodada','Escolha outra rodada acima.');
   h+=bloco(abertos,'Para palpitar')+bloco(fechados,'Jogos apurados');
   return h+'<p class="note">1 acerto = 1 ponto, inclusive acertar o empate. Errou ou ficou sem palpite = 0. Palpite confirmado fica bloqueado.</p>';
@@ -724,7 +732,7 @@ function vAcertos(){
   const ap=filtraRod(apTodos);
   let h=head('Acertos dos palpites','Quem acertou cada jogo apurado');
   h+='<div class="bar"><div class="tabrow">'+serieTabs('serie',ui.serie)+rodSelHTML(apTodos)+'</div></div><div class="card">';
-  if(!apTodos.length||!ps.length)h+=vazio('Nada para mostrar ainda','Os acertos aparecem quando houver participantes e jogos com resultado na Série '+ui.serie+'.');
+  if(!apTodos.length||!ps.length)h+=vazio('Nada para mostrar ainda','Os acertos aparecem quando houver participantes e jogos com resultado na '+serieNome(ui.serie)+'.');
   else if(!ap.length)h+=vazio('Nenhum jogo apurado nesta rodada','Escolha outra rodada acima.');
   else{
     h+='<div class="tablewrap"><table><thead><tr><th class="sticky1">Participante</th>'+ap.map(j=>'<th style="text-align:center"><div class="mini"><span>'+fmtCurto(j.data)+'</span><span class="pair">'+escudo(clube(j.mand),22)+escudo(clube(j.vis),22)+'</span></div></th>').join('')+(ui.rod==='T'?'':'<th class="n" style="white-space:normal;color:#0B5A31">'+(typeof ui.rod==='number'?'Soma da rodada '+ui.rod:'Soma sem rodada')+'</th>')+'<th class="n">Série A</th><th class="n">Série B</th><th class="n">Soma A + B</th></tr></thead><tbody>';
@@ -1050,7 +1058,7 @@ document.addEventListener('submit',async ev=>{
     const m=$('#j-m').value,vv=$('#j-v').value;
     if(m===vv){toast('Escolha dois clubes diferentes.');return}
     const rod=parseInt($('#j-rod').value,10);if(!(rod>=1&&rod<=38)){toast('Informe a rodada de 1 a 38.');return}
-    if(await gravar('jogos',novoId('jogos'),{serie:ui.serie,ano:anoEx(),data:v('j-data'),hora:v('j-hora'),rod:rod,mand:m,vis:vv,res:null})){ui.rod=rod;toast('Jogo adicionado na rodada '+rod+'.');render(true)}
+    if(await gravar('jogos',novoId('jogos'),{serie:ui.serie,ano:anoEx(),data:v('j-data'),hora:v('j-hora'),rod:rod,mand:m,vis:vv,res:null})){ui.rod=rod;toast('Jogo adicionado: '+rodTxt(ui.serie,rod)+'.');render(true)}
   }else if(k==='res'){
     const id=f.dataset.id,a=$('#gm-'+id).value,b=$('#gv-'+id).value;
     if(a===''||b===''){toast('Preencha os gols dos dois times.');return}
