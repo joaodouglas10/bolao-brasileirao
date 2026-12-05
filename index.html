@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bolão Brasileirão Séries A e B + Libertadores</title>
+<title>Bolão Brasileirão Séries A / B / Libertadores</title>
 <meta name="theme-color" content="#E8F9EE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -383,7 +383,7 @@ nav a[aria-current="page"]{box-shadow:0 1px 2px rgba(58,43,0,.18)}
   <aside class="side">
     <div class="brand">
       <svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="Bola de futebol em movimento"><defs><clipPath id="bc"><circle cx="24" cy="24" r="22"/></clipPath><radialGradient id="bb" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F1F5F3"/><stop offset="1" stop-color="#C9D3CE"/></radialGradient><radialGradient id="bs" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#0F2A1B" stop-opacity="0"/><stop offset="1" stop-color="#0F2A1B" stop-opacity=".55"/></radialGradient><radialGradient id="bh" cx="34%" cy="26%" r="34%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#bb)"/><g clip-path="url(#bc)"><g class="roll"><g fill="#0F2A1B"><polygon points="12.0,18.0 17.7,22.1 15.5,28.9 8.5,28.9 6.3,22.1"/><polygon points="0.0,11.0 -5.7,6.9 -3.5,0.1 3.5,0.1 5.7,6.9"/><polygon points="0.0,37.0 5.7,41.1 3.5,47.9 -3.5,47.9 -5.7,41.1"/><polygon points="36.0,18.0 41.7,22.1 39.5,28.9 32.5,28.9 30.3,22.1"/><polygon points="24.0,11.0 18.3,6.9 20.5,0.1 27.5,0.1 29.7,6.9"/><polygon points="24.0,37.0 29.7,41.1 27.5,47.9 20.5,47.9 18.3,41.1"/><polygon points="60.0,18.0 65.7,22.1 63.5,28.9 56.5,28.9 54.3,22.1"/><polygon points="48.0,11.0 42.3,6.9 44.5,0.1 51.5,0.1 53.7,6.9"/><polygon points="48.0,37.0 53.7,41.1 51.5,47.9 44.5,47.9 42.3,41.1"/><polygon points="84.0,18.0 89.7,22.1 87.5,28.9 80.5,28.9 78.3,22.1"/><polygon points="72.0,11.0 66.3,6.9 68.5,0.1 75.5,0.1 77.7,6.9"/><polygon points="72.0,37.0 77.7,41.1 75.5,47.9 68.5,47.9 66.3,41.1"/><polygon points="108.0,18.0 113.7,22.1 111.5,28.9 104.5,28.9 102.3,22.1"/><polygon points="96.0,11.0 90.3,6.9 92.5,0.1 99.5,0.1 101.7,6.9"/><polygon points="96.0,37.0 101.7,41.1 99.5,47.9 92.5,47.9 90.3,41.1"/><polygon points="132.0,18.0 137.7,22.1 135.5,28.9 128.5,28.9 126.3,22.1"/><polygon points="120.0,11.0 114.3,6.9 116.5,0.1 123.5,0.1 125.7,6.9"/><polygon points="120.0,37.0 125.7,41.1 123.5,47.9 116.5,47.9 114.3,41.1"/></g><path d="M12 24L0 5M12 24L0 43M12 24L24 5M12 24L24 43M36 24L24 5M36 24L24 43M36 24L48 5M36 24L48 43M60 24L48 5M60 24L48 43M60 24L72 5M60 24L72 43M84 24L72 5M84 24L72 43M84 24L96 5M84 24L96 43M108 24L96 5M108 24L96 43M108 24L120 5M108 24L120 43M132 24L120 5M132 24L120 43M132 24L144 5M132 24L144 43" stroke="#8FA298" stroke-width="1" fill="none"/></g></g><circle cx="24" cy="24" r="22" fill="url(#bs)"/><circle cx="24" cy="24" r="22" fill="url(#bh)"/><circle cx="24" cy="24" r="21.4" fill="none" stroke="#0F2A1B" stroke-width="1.2"/></svg>
-      <div><b>Bolão Brasileirão Séries A e B + Libertadores</b><span>Douglas e Natan</span></div>
+      <div><b>Bolão Brasileirão Séries A / B / Libertadores</b><span>Douglas e Natan</span></div>
     </div>
     <nav id="nav" aria-label="Menu principal"></nav>
     <div class="who" id="who"></div>
@@ -840,7 +840,7 @@ async function hashSenha(senha,saltHex,it){
 const formAcesso=(botao)=>'<form class="f colform" data-form="acesso"><div class="fld"><label for="a-email">E-mail do administrador</label><input type="text" id="a-email" inputmode="email" autocomplete="username" required value="'+esc(cfg?cfg.email:'')+'"></div><div class="fld"><label for="a-s1">Nova senha (mínimo 6 caracteres)</label><input type="password" id="a-s1" autocomplete="new-password" minlength="6" required></div><div class="fld"><label for="a-s2">Repita a senha</label><input type="password" id="a-s2" autocomplete="new-password" minlength="6" required></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">'+botao+'</button>'+(ui.reset?'<button class="btn ghost" type="button" data-act="cancela-reset">Cancelar</button>':'')+'</div></form>';
 function vGate(){
   const logo=($('.brand svg')||{outerHTML:''}).outerHTML;
-  let h='<div class="gatewrap"><div class="gatehead">'+logo.replace('width="46" height="46"','width="84" height="84"').replace(/id="(b[cbsh])"/g,'id="$1g"').replace(/url\(#(b[cbsh])\)/g,'url(#$1g)')+'<div><h1>Bolão Brasileirão Séries A e B + Libertadores</h1><p>Douglas e Natan</p></div></div><div class="grid g2">';
+  let h='<div class="gatewrap"><div class="gatehead">'+logo.replace('width="46" height="46"','width="84" height="84"').replace(/id="(b[cbsh])"/g,'id="$1g"').replace(/url\(#(b[cbsh])\)/g,'url(#$1g)')+'<div><h1>Bolão Brasileirão Séries A / B / Libertadores</h1><p>Douglas e Natan</p></div></div><div class="grid g2">';
   h+='<div class="card"><h2>Participante</h2><p class="note" style="margin:0 0 14px;font-size:15px">Entre sem senha para ver o painel, fazer seus palpites, ver a lista de palpites, ver os acertos e acompanhar o ranking.</p><button class="btn" data-act="entrar-part">Entrar como participante</button></div>';
   h+='<div class="card"><h2>Administrador</h2>';
   if(!cfg){
@@ -1116,7 +1116,7 @@ document.addEventListener('submit',async ev=>{
     firebase.initializeApp(c);
     db=firebase.firestore();
   }catch(e){console.error(e)}
-  if(!db){clearTimeout(slow);$('#main').innerHTML=head('Bolão Brasileirão Séries A e B + Libertadores','Douglas e Natan')+vazio('Não foi possível abrir os dados','Confira sua conexão com a internet e tente de novo.');return}
+  if(!db){clearTimeout(slow);$('#main').innerHTML=head('Bolão Brasileirão Séries A / B / Libertadores','Douglas e Natan')+vazio('Não foi possível abrir os dados','Confira sua conexão com a internet e tente de novo.');return}
   ready=true;clearTimeout(slow);
   let adm=false;try{adm=sessionStorage.getItem('bolao_adm')==='1'}catch(e){}
   modo=adm?'admin':(lsGet('bolao_modo')==='part'?'part':null);
