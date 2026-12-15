@@ -375,6 +375,13 @@ nav a[aria-current="page"]{box-shadow:0 1px 2px rgba(58,43,0,.18)}
 /* marca */
 .brand b{font-size:17px;line-height:1.08;letter-spacing:.02em}
 .brand span{display:block;margin-top:3px}
+/* alertas e lembrete */
+.alerta{border:2px solid #E0A458!important;background:#FFF7E8!important;margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.alerta>b{font:700 20px var(--font-display)}
+.alerta .alin{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.alerta .alin>span{flex:1 1 260px;min-width:0}
+.lemtxt{width:100%;font:14px/1.45 var(--font-body);background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#fff}
 </style>
 </head>
 <body>
@@ -558,6 +565,7 @@ function vPainel(){
   if(efetivoAdmin()&&(!S.participantes.length||!S.clubes.length||!S.jogos.length)){
     h+='<div class="card" style="margin-top:16px"><h2>Para começar</h2><ol class="steps"><li>Cadastre os <b>clubes</b> da Série A e da Série B, com cores ou escudo.</li><li>Cadastre os <b>participantes</b>.</li><li>Monte os <b>confrontos</b> de cada rodada.</li><li>Compartilhe a página com os participantes. Eles escolhem o nome e fazem os palpites.</li><li>Depois dos jogos, marque o resultado em Confrontos. O ranking se atualiza sozinho.</li></ol></div>';
   }
+  h+=lembreteHTML();
   h+='<div class="card" style="margin-top:16px"><h2>Pódio</h2>';
   if(top.length){const gr={};top.forEach(r=>{(gr[r.pos]=gr[r.pos]||[]).push(r)});const o=[2,1,3].filter(k=>gr[k]);
     const medal={1:'🥇',2:'🥈',3:'🥉'};
@@ -926,6 +934,54 @@ function vRegulamento(){
   return h;
 }
 
+/* ---------- alertas de palpite (24h antes do primeiro jogo da rodada) ---------- */
+const ANTECEDENCIA=24*3600*1000;
+const inicioJogo=j=>new Date((j.data||'1970-01-01')+'T'+(j.hora||'00:00')+':00');
+const durTxt=ms=>{const m=Math.max(0,Math.round(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?d+'d '+h+'h':h?h+'h'+String(mi).padStart(2,'0'):mi+' min'};
+const fmtQuando=d=>d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+function gruposRodada(){
+  const g={};S.jogos.forEach(j=>{if(j.rod==null)return;const k=j.serie+'|'+j.rod;(g[k]=g[k]||{k,serie:j.serie,rod:+j.rod,l:[]}).l.push(j)});
+  return Object.values(g).map(x=>{x.primeiro=x.l.reduce((m,j)=>{const d=inicioJogo(j);return !m||d<m?d:m},null);return x});
+}
+function faltasDe(pid,g,agora){return g.l.filter(j=>!j.res&&inicioJogo(j)>agora&&!P.has(pid+'__'+j.id)).sort((a,b)=>inicioJogo(a)-inicioJogo(b))}
+function alertaHTML(v){
+  if(efetivoAdmin()||!ui.pid||!part(ui.pid)||!['painel','palpites'].includes(v))return '';
+  const agora=new Date(),linhas=[];
+  gruposRodada().forEach(g=>{if(agora<g.primeiro-ANTECEDENCIA)return;const f=faltasDe(ui.pid,g,agora);if(f.length)linhas.push({g,f,prox:inicioJogo(f[0])})});
+  if(!linhas.length)return '';
+  linhas.sort((a,b)=>a.prox-b.prox);
+  const nome=esc(part(ui.pid).nome.split(' ')[0]);
+  return '<div class="card alerta" role="alert"><b>'+nome+', faltam seus palpites</b>'+linhas.slice(0,4).map(x=>'<div class="alin"><span><b>'+serieNome(x.g.serie)+' · '+esc(rodTxt(x.g.serie,x.g.rod))+'</b>: '+x.f.length+' jogo'+(x.f.length>1?'s':'')+' sem palpite. Próximo começa em <b>'+durTxt(x.prox-agora)+'</b> ('+fmtQuando(x.prox)+')</span><button class="btn sm" data-act="ir-palpites" data-serie="'+x.g.serie+'" data-rod="'+x.g.rod+'">Palpitar agora</button></div>').join('')+'</div>';
+}
+function atualizaAlerta(){const el=$('#alertas');if(el&&ready&&modo)el.innerHTML=alertaHTML(viewAtual())}
+function lembreteAlvos(){const agora=new Date();return gruposRodada().filter(g=>g.l.some(j=>!j.res&&inicioJogo(j)>agora)).sort((a,b)=>{const pa=a.l.filter(j=>!j.res&&inicioJogo(j)>agora).map(inicioJogo).sort((x,y)=>x-y)[0],pb=b.l.filter(j=>!j.res&&inicioJogo(j)>agora).map(inicioJogo).sort((x,y)=>x-y)[0];return pa-pb}).slice(0,8)}
+function lembreteMsg(g){
+  const agora=new Date(),link=lsGet('bolao_link')||'';
+  const pend=S.participantes.slice().sort(sortNome).map(p=>({p,f:faltasDe(p.id,g,agora)})).filter(x=>x.f.length);
+  const prox=g.l.filter(j=>!j.res&&inicioJogo(j)>agora).map(inicioJogo).sort((a,b)=>a-b)[0];
+  let m='⚽ *Bolão Brasileirão* · '+serieNome(g.serie)+' · '+rodTxt(g.serie,g.rod)+'\n';
+  if(prox)m+='Próximo jogo: '+fmtQuando(prox)+'\n';
+  m+=pend.length?'\nAinda faltam palpites de:\n'+pend.map(x=>'• '+x.p.nome+' ('+x.f.length+' jogo'+(x.f.length>1?'s':'')+')').join('\n')+'\n\nFaçam seus palpites antes do início de cada jogo.':'\nTodos já fizeram seus palpites. Boa sorte a todos!';
+  if(link)m+='\n'+link;
+  return {texto:m,pend};
+}
+function lembreteHTML(){
+  if(!efetivoAdmin())return '';
+  const alvos=lembreteAlvos();
+  let h='<div class="card" style="margin-top:16px"><h2>Lembrete de palpites</h2>';
+  if(!alvos.length)return h+'<p class="muted">Nenhum jogo futuro cadastrado. Quando houver confrontos com data e hora, o lembrete aparece aqui.</p></div>';
+  if(!alvos.some(g=>g.k===ui.lemb))ui.lemb=alvos[0].k;
+  const g=alvos.find(x=>x.k===ui.lemb),r=lembreteMsg(g);
+  const rot=x=>serieNome(x.serie)+' · '+rodTxt(x.serie,x.rod);
+  h+='<div class="bar"><div class="fld" style="max-width:360px"><label>Rodada</label><div class="dd" id="dd-lem"><button type="button" class="ddbtn" data-act="dd-toggle" aria-haspopup="listbox"><span>'+esc(rot(g))+'</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddlist" role="listbox" hidden>'+alvos.map(x=>'<button type="button" role="option" class="ddopt'+(x.k===g.k?' sel':'')+'" data-act="lem-pick" data-v="'+x.k+'">'+esc(rot(x))+'</button>').join('')+'</div></div></div>';
+  h+='<div class="fld" style="max-width:420px"><label for="lem-link">Link do app (opcional)</label><input type="text" id="lem-link" inputmode="url" placeholder="https://..." value="'+esc(lsGet('bolao_link')||'')+'"></div></div>';
+  h+='<p class="muted" style="margin:0 0 8px">'+(r.pend.length?r.pend.length+' participante'+(r.pend.length>1?'s':'')+' com palpite pendente.':'Ninguém com palpite pendente.')+'</p>';
+  h+='<textarea class="lemtxt" readonly rows="'+Math.min(12,r.texto.split('\n').length+1)+'">'+esc(r.texto)+'</textarea>';
+  h+='<div class="bar" style="margin:12px 0 0"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(r.texto)+'">Enviar pelo WhatsApp</a><button class="btn ghost" data-act="lem-copy">Copiar mensagem</button></div></div>';
+  return h;
+}
+setInterval(()=>{if(!document.hidden)atualizaAlerta()},60000);
+
 const R={painel:vPainel,participantes:vParticipantes,clubes:vClubes,confrontos:vConfrontos,palpites:vPalpites,lista:vLista,cotas:vCotas,acertos:vAcertos,ranking:vRanking,regulamento:vRegulamento};
 function campoAtivo(){const a=document.activeElement;return a&&$('#main').contains(a)&&((a.tagName==='INPUT'&&!['checkbox','button'].includes(a.type))||a.tagName==='SELECT')}
 function render(force){
@@ -938,7 +994,7 @@ function render(force){
   renderNav();
   const v=viewAtual();
   const sy=window.scrollY;
-  $('#main').innerHTML=bannerHTML()+R[v]();
+  $('#main').innerHTML=bannerHTML()+'<div id="alertas">'+alertaHTML(v)+'</div>'+R[v]();
   if(v==='ranking')bindChart();
   window.scrollTo(0,sy);
 }
@@ -957,6 +1013,9 @@ document.addEventListener('click',async ev=>{
   else if(act==='reg-ver'){ui.regVer=!ui.regVer;render(true);if(ui.regVer&&!ui.regImgs&&!ui.regUrl){try{const bl=await carregaRegulamento();if(!bl){ui.regVer=false;render(true);return}try{ui.regImgs=await pdfParaImgs(bl)}catch(e){console.error('pdfjs',e);ui.regUrl=URL.createObjectURL(bl)}render(true)}catch(e){ui.regVer=false;toast('Não consegui abrir o regulamento.');render(true)}}return}
   else if(act==='reg-baixar'){try{const b=await carregaRegulamento();if(b)await salvarArquivo((cfgR.nome||'regulamento.pdf'),b)}catch(e){toast('Não consegui baixar o regulamento.')}return}
   else if(act==='reg-del'){await removerRegulamento();return}
+  else if(act==='ir-palpites'){ui.serie=el.dataset.serie;ui.rod=Number(el.dataset.rod);ui.pend=null;if(location.hash==='#palpites')render(true);else location.hash='palpites';return}
+  else if(act==='lem-pick'){ui.lemb=el.dataset.v;render(true);return}
+  else if(act==='lem-copy'){const ta=document.querySelector('.lemtxt');if(ta){try{await navigator.clipboard.writeText(ta.value);toast('Mensagem copiada.')}catch(e){ta.removeAttribute('readonly');ta.select();try{document.execCommand('copy');toast('Mensagem copiada.')}catch(e2){toast('Selecione o texto e copie manualmente.')}ta.setAttribute('readonly','')}}return}
   else if(act==='ano-pick'){if(await gravar('config','temporada',{ano:+el.dataset.v}))toast('Ano em exercício: '+el.dataset.v+'.');return}
   else if(act==='enc-backup'){baixarBackup();ui.encBk=true;render(true);return}
   else if(act==='enc-ask'){ui.encAsk=true;render(true);return}
@@ -1009,6 +1068,7 @@ document.addEventListener('change',async ev=>{
   else if(t.dataset.pick){
     if(t.checked)ui.pend={jid:t.dataset.pick,lado:t.dataset.lado,pid:ui.pid};else ui.pend=null;
     render(true)}
+  else if(t.id==='lem-link'){lsSet('bolao_link',t.value.trim());render(true)}
   else if(t.id==='reg-file'){const f0=t.files[0];t.value='';enviarRegulamento(f0)}
   else if(t.id==='p-img'&&t.files[0]){try{ui.fotoTmp=await lerFoto(t.files[0]);atualizaFotoPrev();toast('Foto pronta. Clique em Cadastrar.')}catch(e){toast('Não consegui ler essa imagem.')}}
   else if(t.dataset.fotopid&&t.files[0]){try{const d=await lerFoto(t.files[0]);if(await atualizar('participantes',t.dataset.fotopid,{foto:d}))toast('Foto atualizada.')}catch(e){toast('Não consegui ler essa imagem.')}}
