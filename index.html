@@ -945,6 +945,10 @@ function gruposRodada(){
 }
 function faltasDe(pid,g,agora){return g.l.filter(j=>!j.res&&inicioJogo(j)>agora&&!P.has(pid+'__'+j.id)).sort((a,b)=>inicioJogo(a)-inicioJogo(b))}
 function alertaHTML(v){
+  if(!efetivoAdmin()&&v==='painel'&&(!ui.pid||!part(ui.pid))&&S.participantes.length){
+    const ps=S.participantes.slice().sort(sortNome);
+    return '<div class="card alerta"><b>Quem é você?</b><span>Escolha seu nome para ver aqui os alertas dos seus palpites.</span><div class="dd" id="dd-pid2" style="max-width:360px"><button type="button" class="ddbtn" data-act="dd-toggle" aria-haspopup="listbox"><span>Escolha seu nome</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddlist" role="listbox" hidden>'+ps.map(p=>'<button type="button" role="option" class="ddopt" data-act="dd-pick" data-id="'+p.id+'">'+avatar(p,28)+'<span>'+esc(p.nome)+'</span></button>').join('')+'</div></div></div>';
+  }
   if(efetivoAdmin()||!ui.pid||!part(ui.pid)||!['painel','palpites'].includes(v))return '';
   const agora=new Date(),linhas=[];
   gruposRodada().forEach(g=>{if(agora<g.primeiro-ANTECEDENCIA)return;const f=faltasDe(ui.pid,g,agora);if(f.length)linhas.push({g,f,prox:inicioJogo(f[0])})});
@@ -953,7 +957,7 @@ function alertaHTML(v){
   const nome=esc(part(ui.pid).nome.split(' ')[0]);
   return '<div class="card alerta" role="alert"><b>'+nome+', faltam seus palpites</b>'+linhas.slice(0,4).map(x=>'<div class="alin"><span><b>'+serieNome(x.g.serie)+' · '+esc(rodTxt(x.g.serie,x.g.rod))+'</b>: '+x.f.length+' jogo'+(x.f.length>1?'s':'')+' sem palpite. Próximo começa em <b>'+durTxt(x.prox-agora)+'</b> ('+fmtQuando(x.prox)+')</span><button class="btn sm" data-act="ir-palpites" data-serie="'+x.g.serie+'" data-rod="'+x.g.rod+'">Palpitar agora</button></div>').join('')+'</div>';
 }
-function atualizaAlerta(){const el=$('#alertas');if(el&&ready&&modo)el.innerHTML=alertaHTML(viewAtual())}
+function atualizaAlerta(){const el=$('#alertas');if(!el||!ready||!modo||el.querySelector('.ddlist:not([hidden])'))return;el.innerHTML=alertaHTML(viewAtual())}
 function lembreteAlvos(){const agora=new Date();return gruposRodada().filter(g=>g.l.some(j=>!j.res&&inicioJogo(j)>agora)).sort((a,b)=>{const pa=a.l.filter(j=>!j.res&&inicioJogo(j)>agora).map(inicioJogo).sort((x,y)=>x-y)[0],pb=b.l.filter(j=>!j.res&&inicioJogo(j)>agora).map(inicioJogo).sort((x,y)=>x-y)[0];return pa-pb}).slice(0,8)}
 function lembreteMsg(g){
   const agora=new Date(),link=lsGet('bolao_link')||'';
