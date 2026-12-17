@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Bolão Brasileirão Séries A / B / Libertadores</title>
+<meta name="theme-color" content="#E8F9EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bolão">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* Layout: menu lateral verde fixo + área de trabalho clara; cartões só onde há objeto (placar, tabela, formulário) */
@@ -160,11 +167,6 @@ form.colform{flex-direction:column;align-items:stretch}
 .tabrow .rodsel .fld{flex:1 1 auto;min-width:0}
 .premioform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 .premioform .fld{flex:none}
-.premios{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
-.premio{border:1px solid var(--line);border-radius:8px;background:var(--surface2);padding:4px 8px;min-width:0}
-.premio small{display:block;font-size:11.5px;color:var(--ink2)}
-.premio b{font:700 17px/1.2 var(--font-display);white-space:nowrap}
-.premio.p1{background:#FFF8DC;border-color:#F0D77A}
 .rodsel{display:flex;align-items:end;gap:8px}
 .rodsel .fld{flex:0 1 210px}
 .rodsel .btn{min-width:42px;min-height:42px;font-size:20px;line-height:1}
@@ -291,7 +293,8 @@ input[type=checkbox]:disabled{cursor:not-allowed;opacity:.8}
 @keyframes roll{to{transform:translateX(-24px)}}
 .roll{animation:roll 1.8s linear infinite}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-/* polish */
+</style>
+<style>html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-body)}/* polish */
 :root{--r-card:16px;--r-ctl:10px;--shadow:0 1px 2px rgba(16,56,36,.06),0 4px 14px -6px rgba(16,56,36,.10)}
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums}
 .card,.tile{border-radius:var(--r-card);box-shadow:var(--shadow);border-color:#DCEBE2}
@@ -340,16 +343,16 @@ nav a[aria-current="page"]{box-shadow:0 1px 2px rgba(58,43,0,.18)}
 .pod em{font-size:14px}
 /* podio lista */
 .podlist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.podlist .pl{display:grid;grid-template-columns:52px minmax(0,1fr) auto 104px;align-items:center;gap:8px;padding:3px 10px;border-top:1px solid var(--line);font-size:13.5px}
+.podlist .pl{display:grid;grid-template-columns:64px minmax(0,1fr) auto 118px;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);font-size:15px}
 .podlist .pl:first-child{border-top:0}
 .podlist .p1{background:#FFF8DC}
 .podlist .plpos{font-weight:700;white-space:nowrap}
 .podlist .plwho{display:flex;align-items:center;gap:10px;min-width:0}
-.podlist .plwho b{font:600 13.5px var(--font-body,inherit);overflow-wrap:anywhere}
+.podlist .plwho b{font:600 15px var(--font-body,inherit);overflow-wrap:anywhere}
 .podlist .emp{background:rgba(0,0,0,.07);border-radius:999px;padding:0 8px;font-size:11px;font-weight:600;white-space:nowrap}
 .podlist .plpts{color:var(--ink2);white-space:nowrap}
 .podlist .plval{text-align:right;font-weight:700;white-space:nowrap}
-@media (max-width:560px){.podlist .pl{grid-template-columns:46px minmax(0,1fr) auto;padding:3px 8px}.podlist .plval{grid-column:2/4;text-align:left;font-size:13px;margin-top:-4px}}
+@media (max-width:560px){.podlist .pl{grid-template-columns:54px minmax(0,1fr) auto;padding:9px 10px}.podlist .plval{grid-column:2/4;text-align:left;font-size:13px;margin-top:-4px}}
 /* tabs 3 */
 @media (max-width:600px){.tabrow{flex-wrap:wrap}.tabrow .rodsel{flex:1 1 100%}.tabs{max-width:100%}.tabs button{padding:8px 11px;font-size:14px}}
 /* fases */
@@ -382,11 +385,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 </style>
 </head>
 <body>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-
 
 <div class="app">
   <aside class="side">
@@ -401,6 +399,20 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 </div>
 <div id="toast" class="toast" hidden></div>
 
+<script>
+/* ===== COLE AQUI AS CHAVES DO SEU FIREBASE (veja o LEIA-ME.txt) ===== */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCrp3HlatBaiWc33Owv5c2a-7qpH6Om8L0",
+  authDomain: "bolao-douglas-natan.firebaseapp.com",
+  projectId: "bolao-douglas-natan",
+  storageBucket: "bolao-douglas-natan.firebasestorage.app",
+  messagingSenderId: "571064516535",
+  appId: "1:571064516535:web:b354cf8aa7f4b7e3dab232"
+};
+/* ==================================================================== */
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
 const $=(s,r=document)=>r.querySelector(s);
@@ -439,9 +451,6 @@ const VIEWS=[
  ['regulamento','Regulamento','Regras do bolão em PDF']
 ];
 
-const CONFIGURADO=!!(window.FIREBASE_CONFIG&&!String(window.FIREBASE_CONFIG.apiKey).startsWith('COLE'));
-const ehAdmin=u=>!!u&&String(u.email).toLowerCase()===String(window.ADMIN_EMAIL).toLowerCase();
-const COLOCACOES=Array.from({length:14},(_,i)=>i+1);
 const S={clubes:[],participantes:[],jogos:[],jogosAll:[],palpites:[],cotas:[],premios:{}};
 const ui={serie:'A',rod:'T',rserie:'G',pid:lsGet('bolao_pid')||'',pend:null,fotoTmp:'',editClube:null,escudoTmp:undefined,chartSel:[],chartInit:false,slot:{}};
 let cfgR=null,cfgT=null,chartW=0,db=null,dono=false,modo=null,cfg=null,ready=false,P=new Map(),pendingRender=false,chartData=null;
@@ -481,7 +490,7 @@ const clubeTag=(id,size)=>{const c=clube(id);return '<span class="clube">'+escud
 
 /* ---------- feedback ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3600)}
-function falha(e){console.error(e);toast(e&&e.code==='permission-denied'?'Sem permissão para gravar.':'Não foi possível salvar agora. Tente de novo.')}
+function falha(e){console.error(e);toast(e&&e.code==='invalid_argument'?'Sem permissão para gravar. Peça ao administrador acesso de colaborador.':'Não foi possível salvar agora. Tente de novo.')}
 async function gravar(col,id,data){try{await db.collection(col).doc(id).set(data);return true}catch(e){falha(e);return false}}
 async function atualizar(col,id,data){try{await db.collection(col).doc(id).update(data);return true}catch(e){falha(e);return false}}
 async function remover(col,id){try{await db.collection(col).doc(id).delete();return true}catch(e){falha(e);return false}}
@@ -508,11 +517,12 @@ function bannerHTML(){
   else h+='<button class="btn danger" data-act="enc-go"'+(ui.encBusy?' disabled':'')+'>'+(ui.encBusy?'Apagando…':'Confirmar: apagar tudo de '+a+' e iniciar '+(a+1))+'</button><button class="btn ghost" data-act="enc-cancel">Cancelar</button>';
   return h+'</div></div>';
 }
-async function baixarBackup(){
+function baixarBackup(){
   const a=anoEx();
   const d={ano:a,gerado:new Date().toISOString(),participantes:S.participantes,clubes:S.clubes.map(c=>({id:c.id,nome:c.nome,sigla:c.sigla,serie:c.serie})),jogos:S.jogosAll.filter(j=>anoJogo(j)<=a),palpites:S.palpites,cotas:S.cotas,premios:S.premios};
   d.participantes=d.participantes.map(p=>({id:p.id,nome:p.nome}));
-  return salvarArquivo('bolao-backup-'+a+'.json',new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));
+  const b=new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');
+  l.href=u;l.download='bolao-backup-'+a+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
 }
 async function encerrarTemporada(){
   const a=anoEx();ui.encBusy=true;render(true);
@@ -546,24 +556,23 @@ const vazio=(t,d)=>'<div class="empty"><b>'+t+'</b>'+d+'</div>';
 function vPainel(){
   const ap=S.jogos.filter(j=>j.res).length;
   const total=S.cotas.reduce((s,c)=>s+Number(c.valor||0),0);
-  const st=standings('G');const top=st.ap.length?st.rows:[];
+  const st=standings('G');const top=st.rows.filter(r=>r.a>0&&r.pos<=3);
   const prox=S.jogos.filter(j=>!j.res).sort(cmpJogo);
   let h=head('Painel','Resumo do bolão de Douglas e Natan');
   h=h.replace('<h1>Painel</h1>','<h1>Painel <span class="quem '+(efetivoAdmin()?'adm':'part')+'">'+(efetivoAdmin()?'Administrador':'Participante')+'</span></h1>');
   h+='<div class="grid g4"><div class="tile t1"><small>Participantes</small><strong>'+S.participantes.length+'</strong></div><div class="tile t3"><small>Clubes cadastrados</small><strong>'+S.clubes.length+'</strong></div><div class="tile t4"><small>Jogos apurados</small><strong>'+ap+' <span style="font-size:22px;color:var(--ink2)">de '+S.jogos.length+'</span></strong></div><div class="tile t2"><small>Cotas recebidas</small><strong>'+brl(total)+'</strong></div></div>';
-  const pr=S.premios||{},pv=COLOCACOES.map(n=>+pr['p'+n]||0),pt=pv.reduce((t,v)=>t+v,0);
+  const pr=S.premios||{},pv=[+pr.p1||0,+pr.p2||0,+pr.p3||0],pt=pv[0]+pv[1]+pv[2];
   if(efetivoAdmin()&&(!S.participantes.length||!S.clubes.length||!S.jogos.length)){
     h+='<div class="card" style="margin-top:16px"><h2>Para começar</h2><ol class="steps"><li>Cadastre os <b>clubes</b> da Série A e da Série B, com cores ou escudo.</li><li>Cadastre os <b>participantes</b>.</li><li>Monte os <b>confrontos</b> de cada rodada.</li><li>Compartilhe a página com os participantes. Eles escolhem o nome e fazem os palpites.</li><li>Depois dos jogos, marque o resultado em Confrontos. O ranking se atualiza sozinho.</li></ol></div>';
   }
   h+=lembreteHTML();
-  if(efetivoAdmin()&&!S.clubes.length&&!S.participantes.length)h+='<div class="card" style="margin-top:16px"><h2>Trazer os dados atuais</h2><p class="note" style="margin:0 0 12px">Escolha o arquivo bolao-dados.json.</p><input type="file" id="imp-dados" accept=".json,application/json"></div>';
-  h+='<div class="card" style="margin-top:16px"><h2>Classificação</h2>';
-  if(top.length){const gr={};top.forEach(r=>{(gr[r.pos]=gr[r.pos]||[]).push(r)});
+  h+='<div class="card" style="margin-top:16px"><h2>Pódio</h2>';
+  if(top.length){const gr={};top.forEach(r=>{(gr[r.pos]=gr[r.pos]||[]).push(r)});const o=[2,1,3].filter(k=>gr[k]);
     const medal={1:'🥇',2:'🥈',3:'🥉'};
-    h+='<ol class="podlist">'+Object.keys(gr).map(Number).sort((a,b)=>a-b).map(k=>{const g=gr[k].slice().sort((x,y)=>sortNome(x.p,y.p)),m=g.length>1,bolo=pv.slice(k-1,k-1+g.length).reduce((t,v)=>t+v,0),val=bolo/g.length;return g.map(x=>'<li class="pl p'+k+'"><span class="plpos">'+(medal[k]||'')+' '+k+'º</span><span class="plwho">'+avatar(x.p,22)+'<b>'+esc(x.p.nome)+'</b>'+(m?'<small class="emp">empate</small>':'')+'</span><span class="plpts">'+x.a+' pt'+(x.a===1?'':'s')+'</span><span class="plval">'+(val>0&&x.a>0?brl(val)+(m?' (cada)':''):'')+'</span></li>').join('')}).join('')+'</ol>'}
-  else h+=vazio('Sem pontuação ainda','Quando o primeiro resultado for marcado, a classificação aparece aqui.');
+    h+='<ol class="podlist">'+[1,2,3].filter(k=>gr[k]).map(k=>{const g=gr[k].slice().sort((x,y)=>sortNome(x.p,y.p)),m=g.length>1,bolo=pv.slice(k-1,k-1+g.length).reduce((t,v)=>t+v,0),val=bolo/g.length;return g.map(x=>'<li class="pl p'+k+'"><span class="plpos">'+(medal[k]||'')+' '+k+'º</span><span class="plwho">'+avatar(x.p,30)+'<b>'+esc(x.p.nome)+'</b>'+(m?'<small class="emp">empate</small>':'')+'</span><span class="plpts">'+x.a+' pt'+(x.a>1?'s':'')+'</span><span class="plval">'+(val>0?brl(val)+(m?' (cada)':''):'')+'</span></li>').join('')}).join('')+'</ol>'}
+  else h+=vazio('Sem pontuação ainda','Quando o primeiro resultado for marcado, o pódio aparece aqui.');
   h+='</div>';
-  h+='<div class="card" style="margin-top:16px"><h2>Premiação <span class="pill">Total '+(pt?brl(pt):'—')+'</span></h2><div class="premios">'+COLOCACOES.map(n=>'<div class="premio p'+n+'"><small>'+({1:'🥇 ',2:'🥈 ',3:'🥉 '}[n]||'')+n+'º</small><b>'+(pv[n-1]?brl(pv[n-1]):'—')+'</b></div>').join('')+'</div></div>';
+  h+='<div class="card" style="margin-top:16px"><h2>Premiação</h2><div class="grid g4">'+['🥇 1º colocado','🥈 2º colocado','🥉 3º colocado'].map((t,i)=>'<div class="tile t'+(i+1)+'"><small>'+t+'</small><strong>'+(pv[i]?brl(pv[i]):'—')+'</strong></div>').join('')+'<div class="tile t4"><small>Total em prêmios</small><strong>'+(pt?brl(pt):'—')+'</strong></div></div></div>';
   h+='<div class="card" style="margin-top:16px"><h2>Próximos jogos <span class="pill">'+prox.length+' restante'+(prox.length===1?'':'s')+'</span></h2>';
   if(prox.length)h+=prox.map(j=>'<div class="prow"><span class="pill">'+fmtCurto(j.data)+'</span><span class="pill">'+serieCurta(j.serie)+(j.rod?' · '+(j.serie==='L'?rodTxt('L',j.rod):'R'+j.rod):'')+'</span><span class="pmatch">'+clubeTag(j.mand,22)+'<b>x</b>'+clubeTag(j.vis,22)+'</span></div>').join('');
   else h+=vazio('Nenhum jogo marcado','Cadastre confrontos para ver os próximos aqui.');
@@ -724,8 +733,8 @@ function vCotas(){
   const fp=ui.qbusca?part(ui.qbusca):null;const okq=id=>!ui.qbusca||id===ui.qbusca;
   const lf=l.filter(c=>okq(c.pid)),totF=lf.reduce((t,c)=>t+Number(c.valor||0),0),rotSoma=fp?'Total de '+esc(fp.nome):'Soma total';
   let h=head('Valor e data da cota','Pagamentos recebidos dos participantes');
-  const pr=S.premios||{},totPr=COLOCACOES.reduce((t,n)=>t+(+pr['p'+n]||0),0),totCotas=S.cotas.reduce((t,c)=>t+Number(c.valor||0),0);
-  h+='<div class="card"><h2>Premiação</h2><form class="premioform" data-form="premios">'+COLOCACOES.map(n=>['p'+n,n+'º colocado']).map(x=>'<div class="fld"><label for="pr-'+x[0]+'">'+x[1]+' (R$)</label><input type="number" id="pr-'+x[0]+'" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="'+(pr[x[0]]?pr[x[0]]:'')+'"></div>').join('')+'<button class="btn" type="submit">Salvar premiação</button></form><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><span class="pill">Total de prêmios '+brl(totPr)+'</span><span class="pill">Cotas recebidas '+brl(totCotas)+'</span><span class="pill '+(totCotas-totPr>=0?'ok':'')+'">Saldo '+brl(totCotas-totPr)+'</span></div></div>';
+  const pr=S.premios||{},totPr=(+pr.p1||0)+(+pr.p2||0)+(+pr.p3||0),totCotas=S.cotas.reduce((t,c)=>t+Number(c.valor||0),0);
+  h+='<div class="card"><h2>Premiação</h2><form class="premioform" data-form="premios">'+[['p1','1º colocado'],['p2','2º colocado'],['p3','3º colocado']].map(x=>'<div class="fld"><label for="pr-'+x[0]+'">'+x[1]+' (R$)</label><input type="number" id="pr-'+x[0]+'" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="'+(pr[x[0]]?pr[x[0]]:'')+'"></div>').join('')+'<button class="btn" type="submit">Salvar premiação</button></form><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><span class="pill">Total de prêmios '+brl(totPr)+'</span><span class="pill">Cotas recebidas '+brl(totCotas)+'</span><span class="pill '+(totCotas-totPr>=0?'ok':'')+'">Saldo '+brl(totCotas-totPr)+'</span></div></div>';
   h+='<div class="card"><h2>Registrar pagamento</h2>';
   if(!ps.length)h+=vazio('Cadastre participantes primeiro','Depois você registra aqui as cotas recebidas.');
   else h+='<form class="f" data-form="cota"><div class="fld" style="flex:1 1 220px"><label id="lbl-q">Participante</label><input type="hidden" id="q-p"><div class="dd" id="dd-q"><button type="button" class="ddbtn" data-act="dd-toggle" aria-haspopup="listbox"><span>Escolha o participante</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddlist" role="listbox" hidden>'+ps.map(p=>'<button type="button" role="option" class="ddopt" data-act="cota-pick" data-id="'+p.id+'">'+avatar(p,28)+'<span>'+esc(p.nome)+'</span></button>').join('')+'</div></div></div><div class="fld" style="flex:0 1 170px"><label for="q-d">Data do pagamento</label><input type="date" id="q-d" required value="'+hoje()+'"></div><div class="fld" style="flex:0 1 160px"><label for="q-v">Valor (R$)</label><input type="number" id="q-v" required min="0.01" step="0.01" placeholder="0,00"></div><button class="btn" type="submit">Registrar</button></form>';
@@ -828,13 +837,27 @@ function vRanking(){
   return h;
 }
 
-/* ---------- acesso do administrador (Firebase Authentication) ---------- */
+/* ---------- acesso do administrador ---------- */
+const bytesHex=u=>Array.from(u).map(b=>b.toString(16).padStart(2,'0')).join('');
+async function hashSenha(senha,saltHex,it){
+  if(!(window.crypto&&crypto.subtle))throw new Error('sem crypto');
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveBits']);
+  const salt=Uint8Array.from(saltHex.match(/../g).map(h=>parseInt(h,16)));
+  return bytesHex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},key,256)));
+}
+const formAcesso=(botao)=>'<form class="f colform" data-form="acesso"><div class="fld"><label for="a-email">E-mail do administrador</label><input type="text" id="a-email" inputmode="email" autocomplete="username" required value="'+esc(cfg?cfg.email:'')+'"></div><div class="fld"><label for="a-s1">Nova senha (mínimo 6 caracteres)</label><input type="password" id="a-s1" autocomplete="new-password" minlength="6" required></div><div class="fld"><label for="a-s2">Repita a senha</label><input type="password" id="a-s2" autocomplete="new-password" minlength="6" required></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">'+botao+'</button>'+(ui.reset?'<button class="btn ghost" type="button" data-act="cancela-reset">Cancelar</button>':'')+'</div></form>';
 function vGate(){
   const logo=($('.brand svg')||{outerHTML:''}).outerHTML;
   let h='<div class="gatewrap"><div class="gatehead">'+logo.replace('width="46" height="46"','width="84" height="84"').replace(/id="(b[cbsh])"/g,'id="$1g"').replace(/url\(#(b[cbsh])\)/g,'url(#$1g)')+'<div><h1>Bolão Brasileirão Séries A / B / Libertadores</h1><p>Douglas e Natan</p></div></div><div class="grid g2">';
   h+='<div class="card"><h2>Participante</h2><p class="note" style="margin:0 0 14px;font-size:15px">Entre sem senha para ver o painel, fazer seus palpites, ver a lista de palpites, ver os acertos e acompanhar o ranking.</p><button class="btn" data-act="entrar-part">Entrar como participante</button></div>';
   h+='<div class="card"><h2>Administrador</h2>';
-  h+='<form class="f colform" data-form="login"><div class="fld"><label for="l-email">E-mail</label><input type="text" id="l-email" inputmode="email" autocomplete="username" required></div><div class="fld"><label for="l-senha">Senha</label><input type="password" id="l-senha" autocomplete="current-password" required></div><button class="btn" type="submit">Entrar como administrador</button></form><p style="margin:12px 0 0"><button class="btn ghost sm" data-act="reset-acesso">Esqueci a senha</button></p>';
+  if(!cfg){
+    h+='<p class="note" style="margin:0 0 12px;font-size:15px">Primeiro acesso: crie o e-mail e a senha do administrador.</p>'+formAcesso('Criar acesso');
+  }else if(ui.reset&&dono){
+    h+='<p class="note" style="margin:0 0 12px;font-size:15px">Defina um novo e-mail e senha.</p>'+formAcesso('Salvar novo acesso');
+  }else{
+    h+='<form class="f colform" data-form="login"><div class="fld"><label for="l-email">E-mail</label><input type="text" id="l-email" inputmode="email" autocomplete="username" required></div><div class="fld"><label for="l-senha">Senha</label><input type="password" id="l-senha" autocomplete="current-password" required></div><button class="btn" type="submit">Entrar como administrador</button></form>'+(dono?'<p style="margin:12px 0 0"><button class="btn ghost sm" data-act="reset-acesso">Esqueci a senha</button></p>':'');
+  }
   return h+'</div></div></div>';
 }
 function entrarAdmin(){modo='admin';try{sessionStorage.setItem('bolao_adm','1')}catch(e){}lsSet('bolao_modo','');location.hash='painel';render(true);window.scrollTo(0,0)}
@@ -844,6 +867,8 @@ function entrarAdmin(){modo='admin';try{sessionStorage.setItem('bolao_adm','1')}
 /* ---------- regulamento (PDF) ---------- */
 const REG_MAX=5*1024*1024,REG_CHUNK=180000;
 async function salvarArquivo(nome,blob){
+  try{const dl=window.claude&&await claude.use('downloads');
+    if(dl){await dl.save({filename:nome,data:blob});return true}}catch(e){if(e&&e.code==='declined'){toast('Download cancelado.');return false}}
   try{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
   catch(e){toast('Não foi possível salvar o arquivo.');return false}
 }
@@ -996,7 +1021,7 @@ document.addEventListener('click',async ev=>{
   else if(act==='lem-pick'){ui.lemb=el.dataset.v;render(true);return}
   else if(act==='lem-copy'){const ta=document.querySelector('.lemtxt');if(ta){try{await navigator.clipboard.writeText(ta.value);toast('Mensagem copiada.')}catch(e){ta.removeAttribute('readonly');ta.select();try{document.execCommand('copy');toast('Mensagem copiada.')}catch(e2){toast('Selecione o texto e copie manualmente.')}ta.setAttribute('readonly','')}}return}
   else if(act==='ano-pick'){if(await gravar('config','temporada',{ano:+el.dataset.v}))toast('Ano em exercício: '+el.dataset.v+'.');return}
-  else if(act==='enc-backup'){if(await baixarBackup()){ui.encBk=true;render(true)}return}
+  else if(act==='enc-backup'){baixarBackup();ui.encBk=true;render(true);return}
   else if(act==='enc-ask'){ui.encAsk=true;render(true);return}
   else if(act==='enc-cancel'){ui.encAsk=false;render(true);return}
   else if(act==='enc-go'){if(!ui.encBusy&&ui.encBk&&encerrar())encerrarTemporada();return}
@@ -1005,9 +1030,9 @@ document.addEventListener('click',async ev=>{
   else if(act==='cota-filtro'){ui.qbusca=id||'';render(true)}
   else if(act==='cota-pick'){const dd=el.closest('.dd');$('#q-p').value=id;dd.querySelector('.ddbtn span').textContent=el.querySelector('span').textContent;dd.querySelectorAll('.ddopt').forEach(o=>o.classList.toggle('sel',o===el));dd.querySelector('.ddlist').hidden=true;return}
   else if(act==='dd-pick'){ui.pid=id||'';lsSet('bolao_pid',ui.pid);ui.pend=null;render(true)}
-  else if(act==='sair'){if(modo==='admin')firebase.auth().signOut().catch(console.error);modo=null;try{sessionStorage.removeItem('bolao_adm')}catch(e){}lsSet('bolao_modo','');ui.pid='';lsSet('bolao_pid','');ui.pend=null;ui.reset=false;location.hash='';render(true);window.scrollTo(0,0)}
+  else if(act==='sair'){modo=null;try{sessionStorage.removeItem('bolao_adm')}catch(e){}lsSet('bolao_modo','');ui.pid='';lsSet('bolao_pid','');ui.pend=null;ui.reset=false;location.hash='';render(true);window.scrollTo(0,0)}
   else if(act==='entrar-part'){modo='part';lsSet('bolao_modo','part');location.hash='painel';render(true);window.scrollTo(0,0)}
-  else if(act==='reset-acesso'){try{await firebase.auth().sendPasswordResetEmail(window.ADMIN_EMAIL);toast('Enviamos o link para o e-mail do administrador.')}catch(e){console.error(e);toast('Não foi possível enviar o e-mail agora.')}}
+  else if(act==='reset-acesso'){ui.reset=true;render(true)}
   else if(act==='cancela-reset'){ui.reset=false;render(true)}
   else if(act==='chip'){
     const on=ui.chartSel.indexOf(id);
@@ -1041,7 +1066,6 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('change',async ev=>{
   const t=ev.target;
-  if(t.id==='imp-dados'){if(t.files[0])await importarDados(t.files[0]);return}
   if(t.id==='sel-pid'){ui.pid=t.value;lsSet('bolao_pid',ui.pid);ui.pend=null;render(true)}
   else if(t.id==='f-rod'){ui.rod=(t.value==='T'||t.value==='S')?t.value:Number(t.value);render(true)}
   else if(t.dataset.rod!==undefined){const v=t.value===''?null:Math.max(1,Math.min(38,parseInt(t.value,10)||1));await atualizar('jogos',t.dataset.rod,{rod:v})}
@@ -1124,12 +1148,22 @@ document.addEventListener('submit',async ev=>{
     if(await atualizar('jogos',id,{gm,gv,res:gm>gv?'M':gm<gv?'V':'E'}))toast('Resultado salvo.');
   }else if(k==='premios'){
     const n=id=>{const v=parseFloat($('#'+id).value);return v>0?Math.round(v*100)/100:0};
-    if(await gravar('premios','atual',Object.fromEntries(COLOCACOES.map(i=>['p'+i,n('pr-p'+i)]))))toast('Premiação salva.');
+    if(await gravar('premios','atual',{p1:n('pr-p1'),p2:n('pr-p2'),p3:n('pr-p3')}))toast('Premiação salva.');
   }else if(k==='login'){
-    try{await firebase.auth().signInWithEmailAndPassword(v('l-email').toLowerCase(),$('#l-senha').value);
-      if(!ehAdmin(firebase.auth().currentUser)){await firebase.auth().signOut();toast('Essa conta não é a do administrador.');return}
-      entrarAdmin()}
-    catch(e){console.error(e);toast('E-mail ou senha incorretos.')}
+    if(!cfg)return;
+    const em=v('l-email').toLowerCase(),sn=$('#l-senha').value;
+    try{const h=await hashSenha(sn,cfg.salt,cfg.it);
+      if(em===cfg.email.toLowerCase()&&h===cfg.hash)entrarAdmin();else toast('E-mail ou senha incorretos.')}
+    catch(e){console.error('login',e,cfg);toast('Não foi possível verificar a senha ('+(e&&e.message?e.message:e)+'). Dados do acesso: '+(cfg&&cfg.salt&&cfg.hash&&cfg.email?'ok':'incompletos')+'.')}
+  }else if(k==='acesso'){
+    const em=v('a-email').toLowerCase(),a=$('#a-s1').value,b=$('#a-s2').value;
+    if(!em.includes('@')){toast('Digite um e-mail válido.');return}
+    if(a.length<6){toast('A senha precisa ter pelo menos 6 caracteres.');return}
+    if(a!==b){toast('As duas senhas são diferentes.');return}
+    try{const salt=bytesHex(crypto.getRandomValues(new Uint8Array(16))),it=100000;const hash=await hashSenha(a,salt,it);
+      await db.doc('config/admin').set({email:em,salt,hash,it});
+      ui.reset=false;toast('Acesso do administrador salvo.');if(!modo)entrarAdmin();else f.reset()}
+    catch(e){falha(e)}
   }else if(k==='cota'){
     const val=parseFloat($('#q-v').value);if(!(val>0))return;
     if(!$('#q-p').value){toast('Escolha o participante.');return}
@@ -1137,38 +1171,29 @@ document.addEventListener('submit',async ev=>{
   }
 });
 
-/* ---------- importação ---------- */
-async function importarDados(file){
-  try{
-    const d=JSON.parse(await file.text()),docs=[];
-    Object.entries(d).forEach(([col,itens])=>Object.entries(itens).forEach(([id,v])=>docs.push([col,id,v])));
-    toast('Importando '+docs.length+' registros…');
-    for(let i=0;i<docs.length;i+=200){const b=db.batch();docs.slice(i,i+200).forEach(([c,id,v])=>b.set(db.collection(c).doc(id),v));await b.commit()}
-    toast('Dados importados.');
-  }catch(e){console.error(e);toast('Não foi possível importar. Confira o arquivo e tente de novo.')}
-}
-
 /* ---------- inicialização ---------- */
 (async function boot(){
   const slow=setTimeout(()=>{if(!ready)$('#main').innerHTML='<div class="loading">Ainda tentando abrir os dados. Confira sua conexão com a internet.</div>'},10000);
+  const c=window.FIREBASE_CONFIG;
+  if(!c||!c.projectId||String(c.projectId).startsWith('COLE')){clearTimeout(slow);$('#main').innerHTML=head('Falta configurar','Passo do LEIA-ME')+vazio('Banco de dados não configurado','Abra o arquivo index.html e cole as chaves do Firebase no bloco FIREBASE_CONFIG, no início do script. O passo a passo está no arquivo LEIA-ME.txt.');return}
   try{
-    if(!CONFIGURADO)throw new Error('Firebase não configurado');
-    firebase.initializeApp(window.FIREBASE_CONFIG);
+    firebase.initializeApp(c);
     db=firebase.firestore();
-    await new Promise(ok=>{const fim=firebase.auth().onAuthStateChanged(()=>{fim();ok()})});
-  }catch(e){console.error(e);db=null}
-  if(!db){clearTimeout(slow);$('#main').innerHTML=head('Bolão Brasileirão Séries A / B / Libertadores','Douglas e Natan')+vazio('Falta configurar o banco de dados','Preencha o arquivo firebase-config.js e publique de novo. O passo a passo está no LEIA-ME.');return}
+  }catch(e){console.error(e)}
+  if(!db){clearTimeout(slow);$('#main').innerHTML=head('Bolão Brasileirão Séries A / B / Libertadores','Douglas e Natan')+vazio('Não foi possível abrir os dados','Confira sua conexão com a internet e tente de novo.');return}
   ready=true;clearTimeout(slow);
-  modo=ehAdmin(firebase.auth().currentUser)?'admin':(lsGet('bolao_modo')==='part'?'part':null);
-  firebase.auth().onAuthStateChanged(u=>{if(modo==='admin'&&!ehAdmin(u)){modo=null;render(true)}});
-  db.doc('premios/atual').onSnapshot(sn=>{S.premios=sn.exists?sn.data():{};render()},e=>console.error('premios',e));
+  let adm=false;try{adm=sessionStorage.getItem('bolao_adm')==='1'}catch(e){}
+  modo=adm?'admin':(lsGet('bolao_modo')==='part'?'part':null);
   db.doc('config/regulamento').onSnapshot(sn=>{cfgR=sn.exists?sn.data():null;if(ui.regKey!==(cfgR&&cfgR.em)){limpaReg();ui.regKey=null}render()},e=>console.error('regulamento',e));
   db.doc('config/temporada').onSnapshot(sn=>{cfgT=sn.exists?sn.data():null;aplicaAno();render()},e=>console.error('temporada',e));
+  db.doc('config/admin').onSnapshot(sn=>{{const d=sn.exists?sn.data():null;cfg=d&&d.salt&&d.hash&&d.email?d:null}if(modo==='admin'&&!cfg){modo=null}render()},e=>console.error('config',e));
+  db.doc('premios/atual').onSnapshot(sn=>{S.premios=sn.exists?sn.data():{};render()},e=>console.error('premios',e));
   const cols=['clubes','participantes','jogos','palpites','cotas'];
-  cols.forEach(n=>db.collection(n).onSnapshot(snap=>{clearTimeout(slow);S[n==='jogos'?'jogosAll':n]=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(n==='jogos')aplicaAno();render()},e=>{console.error(n,e);if(e&&e.code==='revoked')toast('Seu acesso foi alterado.')}));
+  cols.forEach(n=>db.collection(n).onSnapshot(snap=>{clearTimeout(slow);S[n==='jogos'?'jogosAll':n]=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(n==='jogos')aplicaAno();render()},e=>{console.error(n,e);if(e&&e.code==='permission-denied')toast('Sem permissão para ler os dados. Confira as regras do Firestore.')}));
   render(true);
 })();
 })();
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>
 </html>
