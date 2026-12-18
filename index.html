@@ -387,6 +387,11 @@ nav a[aria-current="page"]{box-shadow:0 1px 2px rgba(58,43,0,.18)}
 .alerta .alin>span{flex:1 1 260px;min-width:0}
 .lemtxt{width:100%;font:14px/1.45 var(--font-body);background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;color:var(--ink)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#fff}
+/* pin */
+.pinov{position:fixed;inset:0;z-index:1000;background:rgba(20,40,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pinbox{background:var(--surface);border-radius:16px;padding:20px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pinbox h2{margin:0}.pinbox input{width:100%;font-size:20px;letter-spacing:.3em;text-align:center}
+.pinerr{margin:0;color:#B42318;font-size:14px}
 </style>
 </head>
 <body>
@@ -591,7 +596,7 @@ function vParticipantes(){
   h+='<div class="card"><form class="f" data-form="part"><div class="fld"><label for="p-nome">Nome</label><input type="text" id="p-nome" required maxlength="60" placeholder="Nome do participante"></div><div class="fld" style="flex-basis:220px"><label for="p-img">Foto (opcional)</label><input type="file" id="p-img" accept="image/*"></div><div id="p-prev" style="display:flex;align-items:center;gap:8px">'+(ui.fotoTmp?avatar({nome:'?',foto:ui.fotoTmp},56)+'<button type="button" class="btn ghost sm" data-act="limpa-foto">Remover foto</button>':avatar({nome:'?'},56))+'</div><button class="btn" type="submit">Cadastrar</button></form></div>';
   h+='<div class="card"><h2>Cadastrados ('+S.participantes.length+')</h2>';
   if(!S.participantes.length)h+=vazio('Nenhum participante','Cadastre o primeiro no formulário acima.');
-  else h+='<div class="tablewrap"><table><thead><tr><th>Participante</th><th class="n">Palpites</th><th></th></tr></thead><tbody>'+S.participantes.slice().sort(sortNome).map(p=>{const n=S.palpites.filter(x=>x.pid===p.id).length;return '<tr><td><div class="pn">'+avatar(p,40)+'<b>'+esc(p.nome)+'</b></div></td><td class="n">'+n+'</td><td class="n acoes"><label class="btn ghost sm" style="cursor:pointer">'+(p.foto?'Trocar foto':'Foto')+'<input type="file" accept="image/*" data-fotopid="'+p.id+'" hidden></label><button class="btn danger sm" data-act="del-part" data-id="'+p.id+'" data-confirm="1">Excluir</button></td></tr>'}).join('')+'</tbody></table></div>';
+  else h+='<div class="tablewrap"><table><thead><tr><th>Participante</th><th class="n">Palpites</th><th></th></tr></thead><tbody>'+S.participantes.slice().sort(sortNome).map(p=>{const n=S.palpites.filter(x=>x.pid===p.id).length;return '<tr><td><div class="pn">'+avatar(p,40)+'<b>'+esc(p.nome)+'</b><small style="color:var(--ink2)">'+(p.pinHash?'PIN criado':'sem PIN')+'</small></div></td><td class="n">'+n+'</td><td class="n acoes"><label class="btn ghost sm" style="cursor:pointer">'+(p.foto?'Trocar foto':'Foto')+'<input type="file" accept="image/*" data-fotopid="'+p.id+'" hidden></label>'+(p.pinHash?'<button class="btn ghost sm" data-act="reset-pin" data-id="'+p.id+'" data-confirm="1">Redefinir PIN</button>':'')+'<button class="btn danger sm" data-act="del-part" data-id="'+p.id+'" data-confirm="1">Excluir</button></td></tr>'}).join('')+'</tbody></table></div>';
   return h+'</div>';
 }
 
@@ -715,7 +720,7 @@ function vPalpites(){
   let h=head('Palpites','Marque o time que vai vencer em cada jogo');
   h+='<div class="bar"><div class="fld" style="flex:1 1 260px;max-width:340px"><label id="lbl-pid">Quem é você?</label><div style="display:flex;align-items:center;gap:12px">'+(pid&&ps.find(p=>p.id===pid)?avatar(ps.find(p=>p.id===pid),52):'')+'<div class="dd" id="dd-pid" style="flex:1;min-width:0"><button type="button" class="ddbtn" data-act="dd-toggle" aria-haspopup="listbox"><span>'+(pid&&ps.find(p=>p.id===pid)?esc(ps.find(p=>p.id===pid).nome):'Escolha seu nome')+'</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddlist" role="listbox" hidden>'+ps.map(p=>'<button type="button" role="option" class="ddopt'+(p.id===pid?' sel':'')+'" data-act="dd-pick" data-id="'+p.id+'">'+avatar(p,28)+'<span>'+esc(p.nome)+'</span></button>').join('')+'</div></div></div></div><div class="tabrow">'+serieTabs('serie',ui.serie)+rodSelHTML(jg)+'</div></div>';
   if(!ps.length)return h+vazio('Nenhum participante cadastrado','O administrador precisa cadastrar os participantes primeiro.');
-  if(!pid)return h+vazio('Escolha seu nome','Selecione seu nome acima para ver os jogos e fazer seus palpites. Não precisa de senha.');
+  if(!pid)return h+vazio('Escolha seu nome','Selecione seu nome acima para ver os jogos e fazer seus palpites. Na primeira vez você cria um PIN pessoal de 4 a 6 números; ele impede que outros participantes vejam seus palpites.');
   const ap=jg.filter(j=>j.res);
   const pontos=ap.reduce((s,j)=>s+pointOf(j,P.get(pid+'__'+j.id)),0);
   const feitos=jg.filter(j=>P.has(pid+'__'+j.id)).length;
@@ -855,7 +860,7 @@ const formAcesso=(botao)=>'<form class="f colform" data-form="acesso"><div class
 function vGate(){
   const logo=($('.brand svg')||{outerHTML:''}).outerHTML;
   let h='<div class="gatewrap"><div class="gatehead">'+logo.replace('width="46" height="46"','width="84" height="84"').replace(/id="(b[cbsh])"/g,'id="$1g"').replace(/url\(#(b[cbsh])\)/g,'url(#$1g)')+'<div><h1>Bolão Brasileirão Séries A / B / Libertadores</h1><p>Douglas e Natan</p></div></div><div class="grid g2">';
-  h+='<div class="card"><h2>Participante</h2><p class="note" style="margin:0 0 14px;font-size:15px">Entre sem senha para ver o painel, fazer seus palpites, ver a lista de palpites, ver os acertos e acompanhar o ranking.</p><button class="btn" data-act="entrar-part">Entrar como participante</button></div>';
+  h+='<div class="card"><h2>Participante</h2><p class="note" style="margin:0 0 14px;font-size:15px">Entre com o seu nome e um PIN pessoal para ver o painel, fazer seus palpites, ver a lista de palpites, ver os acertos e acompanhar o ranking.</p><button class="btn" data-act="entrar-part">Entrar como participante</button></div>';
   h+='<div class="card"><h2>Administrador</h2>';
   if(!cfg){
     h+='<p class="note" style="margin:0 0 12px;font-size:15px">Primeiro acesso: crie o e-mail e a senha do administrador.</p>'+formAcesso('Criar acesso');
@@ -994,6 +999,46 @@ setInterval(()=>{if(!document.hidden)atualizaAlerta()},60000);
 
 const R={painel:vPainel,participantes:vParticipantes,clubes:vClubes,confrontos:vConfrontos,palpites:vPalpites,lista:vLista,cotas:vCotas,acertos:vAcertos,ranking:vRanking,regulamento:vRegulamento};
 function campoAtivo(){const a=document.activeElement;return a&&$('#main').contains(a)&&((a.tagName==='INPUT'&&!['checkbox','button'].includes(a.type))||a.tagName==='SELECT')}
+/* ---------- PIN do participante ---------- */
+let pinAberto=false,pinErros=0,pinBloq=0;
+function pinDlg(p){
+  return new Promise(resolve=>{
+    if(pinAberto)return resolve(false);pinAberto=true;
+    const criar=!p.pinHash,ov=document.createElement('div');ov.className='pinov';
+    ov.innerHTML='<form class="pinbox" role="dialog" aria-modal="true" aria-labelledby="pin-t"><h2 id="pin-t">'+(criar?'Crie seu PIN':'Digite seu PIN')+'</h2><p class="note" style="margin:0">'+(criar?'Olá, '+esc(p.nome.split(' ')[0])+'. Crie um PIN de 4 a 6 números. Só você poderá ver seus palpites. Anote o PIN: se esquecer, o administrador precisa redefinir.':'Os palpites de <b>'+esc(p.nome)+'</b> só podem ser vistos por ele(a). Informe o PIN para continuar.')+'</p><div class="fld"><label for="pin-a">PIN</label><input id="pin-a" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" required></div>'+(criar?'<div class="fld"><label for="pin-b">Repita o PIN</label><input id="pin-b" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" required></div>':'')+'<p class="pinerr" id="pin-e" role="alert" hidden></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">'+(criar?'Salvar PIN':'Entrar')+'</button><button class="btn ghost" type="button" id="pin-c">Cancelar</button></div></form>';
+    document.body.appendChild(ov);
+    const a=ov.querySelector('#pin-a'),e=ov.querySelector('#pin-e'),fim=ok=>{ov.remove();pinAberto=false;resolve(ok)},msg=m=>{e.textContent=m;e.hidden=false};
+    setTimeout(()=>a.focus(),30);
+    ov.querySelector('#pin-c').onclick=()=>fim(false);
+    ov.addEventListener('keydown',k=>{if(k.key==='Escape')fim(false)});
+    ov.querySelector('form').onsubmit=async ev=>{
+      ev.preventDefault();const v=a.value.trim();
+      if(!/^\d{4,6}$/.test(v))return msg('Use de 4 a 6 números.');
+      const btn=ev.submitter;if(btn)btn.disabled=true;
+      try{
+        if(criar){
+          if(v!==ov.querySelector('#pin-b').value.trim()){msg('Os dois PINs não são iguais.');return}
+          const salt=bytesHex(crypto.getRandomValues(new Uint8Array(16))),it=60000,hash=await hashSenha(v,salt,it);
+          if(await atualizar('participantes',p.id,{pinSalt:salt,pinIt:it,pinHash:hash})){toast('PIN criado.');fim(true)}else msg('Não foi possível salvar o PIN agora. Tente de novo.');
+        }else{
+          if(Date.now()<pinBloq){msg('Muitas tentativas. Aguarde '+Math.ceil((pinBloq-Date.now())/1000)+' segundos.');return}
+          const hash=await hashSenha(v,p.pinSalt,p.pinIt||60000);
+          if(hash===p.pinHash){pinErros=0;fim(true)}
+          else{pinErros++;if(pinErros>=5){pinBloq=Date.now()+30000;pinErros=0}msg('PIN incorreto. Os palpites de '+p.nome+' só podem ser vistos por ele(a). Se você é outro participante, escolha o seu próprio nome.');a.value='';a.focus()}
+        }
+      }catch(x){msg('Não foi possível verificar o PIN neste navegador (precisa de HTTPS).')}
+      finally{if(btn)btn.disabled=false}
+    };
+  });
+}
+async function escolherPid(id){
+  if(id&&id!==ui.pid&&!efetivoAdmin()){const p=part(id);if(!p)return;if(!(await pinDlg(p))){render(true);return}}
+  ui.pid=id||'';lsSet('bolao_pid',ui.pid);ui.pend=null;render(true);
+}
+function exigePinAtual(){
+  if(efetivoAdmin()||!ui.pid||ui.pinAsked||pinAberto)return;const p=part(ui.pid);
+  if(p&&!p.pinHash){ui.pinAsked=1;pinDlg(p)}
+}
 function render(force){
   if(!ready)return;
   if(!force&&campoAtivo()){pendingRender=true;return}
@@ -1007,6 +1052,7 @@ function render(force){
   $('#main').innerHTML=bannerHTML()+'<div id="alertas">'+alertaHTML(v)+'</div>'+R[v]();
   if(v==='ranking')bindChart();
   window.scrollTo(0,sy);
+  exigePinAtual();
 }
 document.addEventListener('focusout',()=>{if(pendingRender)setTimeout(()=>{if(!campoAtivo())render()},120)});
 let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(ready&&modo&&viewAtual()==='ranking'&&chartW&&Math.abs(($('#main').clientWidth-38)-chartW)>24)render(true)},200)});
@@ -1035,7 +1081,7 @@ document.addEventListener('click',async ev=>{
   else if(act==='rod-pick'){const v=el.dataset.v;ui.rod=(v==='T'||v==='S')?v:Number(v);render(true)}
   else if(act==='cota-filtro'){ui.qbusca=id||'';render(true)}
   else if(act==='cota-pick'){const dd=el.closest('.dd');$('#q-p').value=id;dd.querySelector('.ddbtn span').textContent=el.querySelector('span').textContent;dd.querySelectorAll('.ddopt').forEach(o=>o.classList.toggle('sel',o===el));dd.querySelector('.ddlist').hidden=true;return}
-  else if(act==='dd-pick'){ui.pid=id||'';lsSet('bolao_pid',ui.pid);ui.pend=null;render(true)}
+  else if(act==='dd-pick'){await escolherPid(id||'')}
   else if(act==='sair'){modo=null;try{sessionStorage.removeItem('bolao_adm')}catch(e){}lsSet('bolao_modo','');ui.pid='';lsSet('bolao_pid','');ui.pend=null;ui.reset=false;location.hash='';render(true);window.scrollTo(0,0)}
   else if(act==='entrar-part'){modo='part';lsSet('bolao_modo','part');location.hash='painel';render(true);window.scrollTo(0,0)}
   else if(act==='reset-acesso'){ui.reset=true;render(true)}
@@ -1047,6 +1093,7 @@ document.addEventListener('click',async ev=>{
       let f=0;while(Object.values(ui.slot).includes(f))f++;ui.slot[id]=f;ui.chartSel.push(id)}
     render(true)}
   else if(act==='del-part'){await remover('participantes',id)}
+  else if(act==='reset-pin'){if(await atualizar('participantes',id,{pinHash:'',pinSalt:'',pinIt:0}))toast('PIN redefinido. O participante cria um novo no próximo acesso.')}
   else if(act==='del-clube'){if(S.jogos.some(j=>j.mand===id||j.vis===id)){toast('Este clube tem jogos cadastrados. Exclua os jogos antes.');return}await remover('clubes',id)}
   else if(act==='del-jogo'){for(const p of S.palpites.filter(p=>p.jid===id))await remover('palpites',p.id);await remover('jogos',id)}
   else if(act==='del-cota'){await remover('cotas',id)}
@@ -1072,7 +1119,7 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('change',async ev=>{
   const t=ev.target;
-  if(t.id==='sel-pid'){ui.pid=t.value;lsSet('bolao_pid',ui.pid);ui.pend=null;render(true)}
+  if(t.id==='sel-pid'){await escolherPid(t.value)}
   else if(t.id==='f-rod'){ui.rod=(t.value==='T'||t.value==='S')?t.value:Number(t.value);render(true)}
   else if(t.dataset.rod!==undefined){const v=t.value===''?null:Math.max(1,Math.min(38,parseInt(t.value,10)||1));await atualizar('jogos',t.dataset.rod,{rod:v})}
   else if(t.dataset.pick){
